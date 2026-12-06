@@ -31,9 +31,9 @@ import {
   WARM_UP_CHECKINS,
 } from '@/features/insights/compute';
 import { setInsightsDemo, type InsightsDemo } from '@/features/insights/source';
-import { useEntitlements, useInsightsData } from '@/features/insights/useInsightsData';
+import { ALL_TRENDS, FREE_TRENDS, setStandInTrendAccess, type TrendRange } from '@/features/insights/access';
+import { useInsightsData, useTrendAccess } from '@/features/insights/useInsightsData';
 import { useLayout } from '@/hooks/useLayout';
-import { FREE, PREMIUM, setStandInEntitlements, type TrendRange } from '@/services/entitlements';
 import { isPreviewBuild } from '@/services/journal';
 import { scaleHeading, useTheme } from '@/theme';
 
@@ -53,16 +53,16 @@ export default function InsightsScreen() {
   const t = useTheme();
   const layout = useLayout();
   const { status, data, reload } = useInsightsData();
-  const { entitlements, openUpgrade } = useEntitlements();
+  const { access, openUpgrade } = useTrendAccess();
   const [rangeKey, setRangeKey] = useState<`${TrendRange}`>('7');
   const range = Number(rangeKey) as TrendRange;
   const showSkeleton = useDelayedFlag(status === 'loading' && !data, t.motion.spinnerDelay);
 
-  // Preview builds: /insights?demo=firstweek|sample|loading|error|live&plan=free|premium
-  const { demo, plan } = useLocalSearchParams<{ demo?: InsightsDemo; plan?: 'free' | 'premium' }>();
+  // Preview builds: /insights?demo=firstweek|sample|loading|error|live&plan=free|plus
+  const { demo, plan } = useLocalSearchParams<{ demo?: InsightsDemo; plan?: 'free' | 'plus' }>();
   useEffect(() => {
     if (!isPreviewBuild) return;
-    if (plan) setStandInEntitlements(plan === 'premium' ? PREMIUM : FREE);
+    if (plan) setStandInTrendAccess(plan === 'plus' ? ALL_TRENDS : FREE_TRENDS);
     if (demo) {
       setInsightsDemo(demo);
       reload();
@@ -79,7 +79,7 @@ export default function InsightsScreen() {
   const week = lastSevenDays(today).map((day) => ({ day, status: dayStatus(day, days, firstDay, today) }));
   const checkedInToday = days.has(today);
   const warmingUp = checkIns.length < WARM_UP_CHECKINS;
-  const locked = !entitlements.trendRanges.includes(range);
+  const locked = !access.trendRanges.includes(range);
   const exercises = data?.exerciseDays ? data.exerciseDays.filter((d) => inRange(d, summary.from, today)).length : null;
 
   const titleSize = scaleHeading(layout.width < 380 ? 24 : 28, layout);
@@ -189,9 +189,9 @@ export default function InsightsScreen() {
             accessibilityLabel="Show mood for"
             options={RANGES.map((r) => ({
               ...r,
-              accessibilityLabel: entitlements.trendRanges.includes(Number(r.value) as TrendRange)
+              accessibilityLabel: access.trendRanges.includes(Number(r.value) as TrendRange)
                 ? r.accessibilityLabel
-                : `${r.accessibilityLabel}, Premium`,
+                : `${r.accessibilityLabel}, MindBridge+`,
             }))}
             value={rangeKey}
             onChange={setRangeKey}

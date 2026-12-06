@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { entitlementService, type EntitlementService, type Entitlements, FREE } from '@/services/entitlements';
+import { FREE_TRENDS, trendAccess, type TrendAccess, type TrendAccessService } from './access';
 
 import { insightsSource, type InsightsData, type InsightsSource } from './source';
 
@@ -44,8 +44,8 @@ export function useInsightsData(source: InsightsSource = insightsSource) {
 }
 
 /** The plan's unlocked trend ranges, kept up to date when the plan changes. */
-export function useEntitlements(service: EntitlementService = entitlementService) {
-  const [ent, setEnt] = useState<Entitlements>(FREE);
+export function useTrendAccess(service: TrendAccessService = trendAccess) {
+  const [ent, setEnt] = useState<TrendAccess>(FREE_TRENDS);
   useEffect(() => {
     let alive = true;
     let changed = false; // a change that arrives first wins over the initial read
@@ -59,5 +59,5 @@ export function useEntitlements(service: EntitlementService = entitlementService
       off();
     };
   }, [service]);
-  return { entitlements: ent, openUpgrade: service.openUpgrade };
+  return { access: ent, openUpgrade: service.openUpgrade };
 }

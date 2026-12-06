@@ -204,7 +204,7 @@ export function PatternNote({ children }: { children: string }) {
 
 /**
  * 30 and 90-day trends on the free plan (PRD v1.2 freemium tier). The button
- * only shows once the upgrade screen exists (Flow 7).
+ * only shows once the upgrade screen is wired in (Flow 7).
  */
 export function LockedTrend({ range, onUpgrade }: { range: number; onUpgrade: (() => void) | null }) {
   const t = useTheme();
@@ -215,17 +215,17 @@ export function LockedTrend({ range, onUpgrade }: { range: number; onUpgrade: ((
           <FlowIcon name="lock" color={t.colors.green700} />
         </View>
         <Text variant="title3" accessibilityRole="header" style={styles.flex}>
-          {`${range}-day trends are part of Premium`}
+          {`${range}-day trends are part of MindBridge+`}
         </Text>
       </View>
       <Text color="inkMuted">
         {`See how your mood moves over ${range} days, compared with the ${range} days before. Your 7-day trend, check-ins, journal and crisis support stay free.`}
       </Text>
       {onUpgrade ? (
-        <Button label="See Premium" onPress={onUpgrade} />
+        <Button label="See MindBridge+" onPress={onUpgrade} />
       ) : (
         <Text variant="label" color="inkMuted">
-          Premium is coming soon.
+          MindBridge+ is coming soon.
         </Text>
       )}
     </Card>

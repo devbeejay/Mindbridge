@@ -1,7 +1,7 @@
 import { dayKey, streakLength } from '@/features/checkin/dates';
 import { addDays } from '@/features/journal/format';
 import type { CheckIn, MoodId } from '@/services/checkins';
-import type { TrendRange } from '@/services/entitlements';
+import type { TrendRange } from './access';
 import type { JournalEntry } from '@/services/journal';
 
 /**

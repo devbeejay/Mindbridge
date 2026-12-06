@@ -7,9 +7,10 @@ export type InsightsData = {
   checkIns: CheckIn[];
   entries: JournalEntry[];
   /**
-   * Breathing and grounding sessions in each range, or null until the
-   * exercises flow (Flow 4) saves its sessions. The Breathing tile is
-   * hidden while this is null rather than showing a made-up 0.
+   * Days with a breathing or grounding session, or null until the exercises
+   * flow (Flow 4) is merged; then fill it in `localInsightsSource` from
+   * exerciseSessionStore.list() (completed sessions, local day of endedAt).
+   * The Breathing tile is hidden while this is null rather than showing 0.
    */
   exerciseDays: string[] | null;
 };
