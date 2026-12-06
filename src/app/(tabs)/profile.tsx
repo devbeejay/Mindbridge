@@ -12,6 +12,7 @@ import { useTheme, useThemePreference } from '@/theme';
 
 /** Owned by the crisis support flow. */
 const TRUSTED_CONTACT_ROUTE = '/crisis/trusted-contact' as Href;
+const SAFETY_PLAN_ROUTE = '/crisis/safety-plan' as Href;
 
 const METHOD_LABEL: Record<AuthUser['method'], string> = {
   phone: 'Signed in with your phone number',
@@ -61,6 +62,13 @@ export default function ProfileScreen() {
           title="Trusted contact"
           subtitle="Someone to message on a hard day"
           onPress={() => router.push(TRUSTED_CONTACT_ROUTE)}
+        />
+        <ListRow
+          icon="anchor"
+          tone="help"
+          title="Safety plan"
+          subtitle="Your steps for a hard moment, even offline"
+          onPress={() => router.push(SAFETY_PLAN_ROUTE)}
         />
       </Section>
 

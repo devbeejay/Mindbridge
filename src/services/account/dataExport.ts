@@ -9,6 +9,8 @@ const SECTION_NAMES: Record<string, string> = {
   'mindbridge.journal.v1': 'journalEntries',
   'mindbridge.journal.draft.v1': 'journalDraft',
   'mindbridge.reflection.v1': 'weeklyReflection',
+  'mindbridge.crisis.trustedContact.v1': 'trustedContact',
+  'mindbridge.crisis.safetyPlan.v1': 'safetyPlan',
 };
 
 export type DataExport = {
