@@ -5,31 +5,37 @@ import { FlatList, Pressable, StyleSheet, useWindowDimensions, View, type ListVi
 import { SvgXml } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { FlowIcon, type FlowIconName } from '@/components/icons/FlowIcon';
 import { SkipButton } from '@/components/onboarding';
 import { privateStoryArt } from '@/components/onboarding/welcomeArt';
 import { Button, Text } from '@/components/ui';
 import { colors, radius, space } from '@/theme';
 
 type Slide = { key: string; title: string; body: string } & (
-  | { kind: 'image' }
+  | { kind: 'image'; source: number; artWidth: number; artHeight: number }
   | { kind: 'svg'; xml: string }
-  | { kind: 'icon'; icon: FlowIconName }
 );
 
 /**
  * Figma: Flow 1 / Welcome carousel. Slide 1 is 107:47153. Slides 2 and 3 sit
- * in the Archive section (107:47222, 107:47291); slide 2 is built from it as
- * Roseline asked (6 Dec 2026).
+ * in the Archive section (107:47222, 107:47291) and are built from it at
+ * Roseline's request (6 Dec 2026).
  *
- * Copy changes: slide 1 leaves out "in English or Pidgin" (Pidgin is Phase 2).
- * Slide 3 in Figma promises burnout detection, AI chat and therapists, which
- * are not in Phase 1, so it keeps a Phase 1 message until its copy is agreed.
+ * Phase 1 trim (Roseline chose this, 6 Dec 2026), so the carousel only
+ * promises what Phase 1 ships:
+ * - Slide 1 leaves out "in English or Pidgin" (Pidgin is Phase 2).
+ * - Slide 2 drops "end-to-end" and "AI chats" (E2E is undecided, AI chat is Phase 2).
+ *
+ * Slide 3 is built exactly as Figma, art and copy, because Roseline asked for
+ * it after the trim (6 Dec 2026), even though burnout detection, AI chat and
+ * therapists are Phase 2.
  */
 const slides: Slide[] = [
   {
     key: 'together',
     kind: 'image',
+    source: require('../../../assets/images/onboarding/welcome-connections.png'),
+    artWidth: 260,
+    artHeight: 220,
     title: "You don't have to face it alone",
     body: 'MindBridge understands your emotions and walks with you day or night, whenever you need it.',
   },
@@ -38,14 +44,16 @@ const slides: Slide[] = [
     kind: 'svg',
     xml: privateStoryArt,
     title: 'Your story stays yours',
-    body: 'End-to-end encrypted journals and AI chats. We never sell your data, and you can stay completely anonymous.',
+    body: 'Encrypted journals and check-ins. We never sell your data, and you can stay completely anonymous.',
   },
   {
-    key: 'small-steps',
-    kind: 'icon',
-    icon: 'wind',
-    title: 'Small steps, every day',
-    body: 'A one-tap check-in, a short journal prompt or two minutes of breathing. Use what helps, when it helps.',
+    key: 'companion',
+    kind: 'image',
+    source: require('../../../assets/images/onboarding/welcome-companion.png'),
+    artWidth: 334,
+    artHeight: 248,
+    title: 'Detect burnout before it affects your life.',
+    body: 'A calm, science-backed companion that helps you notice the early signs and recover before they take hold.',
   },
 ];
 
@@ -98,18 +106,8 @@ export default function WelcomeScreen() {
             <View style={styles.art} aria-hidden>
               {item.kind === 'svg' ? (
                 <SvgXml xml={item.xml} width={260} height={220} />
-              ) : item.kind === 'image' ? (
-                <Image
-                  source={require('../../../assets/images/onboarding/welcome-connections.png')}
-                  style={styles.illustration}
-                  contentFit="contain"
-                />
               ) : (
-                <View style={styles.iconArt}>
-                  <View style={styles.iconBadge}>
-                    <FlowIcon name={item.icon} size={56} color={colors.textOnPrimary} />
-                  </View>
-                </View>
+                <Image source={item.source} style={{ width: item.artWidth, height: item.artHeight }} contentFit="contain" />
               )}
             </View>
             <View style={styles.copy}>
@@ -158,24 +156,7 @@ const styles = StyleSheet.create({
   slide: { flex: 1, paddingHorizontal: space.md, gap: space.base },
   spaceAbove: { flex: 1 },
   spaceBelow: { flex: 1.5 },
-  art: { alignItems: 'center', justifyContent: 'center', height: 228, paddingBottom: space.xs },
-  illustration: { width: 260, height: 220 },
-  iconArt: {
-    width: 200,
-    height: 200,
-    borderRadius: radius.full,
-    backgroundColor: colors.backgroundAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconBadge: {
-    width: 120,
-    height: 120,
-    borderRadius: radius.full,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  art: { alignItems: 'center', justifyContent: 'center', minHeight: 228, paddingBottom: space.xs },
   copy: { gap: space.sm, alignItems: 'center' },
   title: { color: colors.heading, textAlign: 'center' },
   center: { textAlign: 'center' },
