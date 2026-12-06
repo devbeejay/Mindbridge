@@ -323,7 +323,7 @@ Measured with DM Sans at 16sp (Medium; Semibold for the active tab):
 
 At 320dp each tab gets 62.4dp. "Breathe" fits with 1.5dp to spare at default size and does not fit at Android's next size step (115%). At 360dp each tab gets 70.4dp, which holds until 115% and breaks at 130%. Shrinking labels to 12sp, as Figma does, breaks the PRD.
 
-**Recommendation: keep 16sp and switch to "active label only" when labels don't fit.**
+**Decision (Roseline, 6 Dec 2026): keep 16sp and switch to "active label only" when labels don't fit.**
 
 - Measure the labels at the current font scale. If every label fits its tab, show all five.
 - If any label would not fit, show the label only under the active tab. The other four show their icons alone, still announced by name to screen readers, with 48dp targets.
@@ -332,7 +332,7 @@ At 320dp each tab gets 62.4dp. "Breathe" fits with 1.5dp to spare at default siz
 
 This keeps the 16sp floor, keeps every target large, and only changes the bar for the people who need it. All five icons are distinct shapes (house, bars, wind, book, person), so they hold up without labels.
 
-**Alternative if labels must always show:** go to four tabs and move Profile to an avatar button at the top of Today. That gives 78dp per tab at 320dp, which holds to about 125% text size. It is an information architecture change, so it is a product decision rather than a visual one.
+**Considered and not chosen:** go to four tabs and move Profile to an avatar button at the top of Today. That gives 78dp per tab at 320dp, which holds to about 125% text size. It is an information architecture change, so it is a product decision rather than a visual one.
 
 ### Why
 
@@ -584,8 +584,11 @@ None of this is in the app code yet. Applying it means updating `src/theme` and 
 4. Add high contrast versions of Today, check-in, Need help now and the tab bar.
 5. Rename the "white" colour collection to "cream", and remove the purple collection once Flow 9 is redrawn.
 
+### Decided
+
+- **Tab bar at 320dp:** keep five tabs and 16sp labels; show only the active label when labels don't fit (Roseline, 6 Dec 2026).
+
 ### Open decisions
 
-- **Tab bar at 320dp:** "active label only" when labels don't fit (recommended), or four tabs with Profile moved to the header.
 - **₦ and Nigerian-language letters:** patch DM Sans with ₦ for Phase 1 (recommended), and choose a wider-coverage family before Yoruba localisation.
 - **Dark theme:** not in the PRD, so not in Phase 1. Tokens are named by role (`surface`, `ink`), so a dark theme can be added later without renaming anything.
