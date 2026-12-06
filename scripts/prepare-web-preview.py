@@ -42,3 +42,20 @@ html = html.replace('<title>MindBridge</title>', '<title>MindBridge onboarding p
 tips = '''<div id="tips"><b>MindBridge onboarding preview</b>Built from PR 2 with mock sign-in. Nothing is sent anywhere.<br><br>OTP code: <code>123456</code> works, <code>000000</code> is expired, anything else is wrong.<br>Phone or email with <code>0000</code>: no connection screen.<br>Guardian screen: use the Approve, Decline and Expire buttons.<br><br>Reload to start again.</div>'''
 html = html.replace('<div id="root"></div>', tips + '<div id="root"></div>')
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(html)
+
+# The artifact host reserves names that start with "_", so rename _expo -> expo
+# and drop leading underscores from chunk names, then fix every reference.
+os.rename(os.path.join(out, '_expo'), os.path.join(out, 'expo'))
+web = os.path.join(out, 'expo', 'static', 'js', 'web')
+for f in os.listdir(web):
+    if f.startswith('_'):
+        os.rename(os.path.join(web, f), os.path.join(web, f.lstrip('_')))
+ref = re.compile(r'_expo/static/(js/web/)?_*')
+def fix(p):
+    s = open(p, encoding='utf-8').read()
+    s = ref.sub(lambda m: 'expo/static/' + (m.group(1) or ''), s)
+    open(p, 'w', encoding='utf-8').write(s)
+fix(os.path.join(out, 'index.html'))
+for root, _, files in os.walk(os.path.join(out, 'expo')):
+    for f in files:
+        fix(os.path.join(root, f))
