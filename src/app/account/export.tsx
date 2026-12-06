@@ -14,7 +14,7 @@ import { space, useTheme } from '@/theme';
 const INCLUDED = [
   'Your mood check-ins and the details you added',
   'Your journal entries and weekly reflections',
-  'Your reminder settings',
+  'Your reminder settings, trusted contact and safety plan',
   'Your privacy choices and when you made them',
 ];
 
