@@ -4,7 +4,11 @@ claude.ai artifact preview.
 
   1. Set "web.output" to "single" in app.json (do not commit that change).
   2. EXPO_OFFLINE=1 npx expo export -p web --output-dir /tmp/webdist
-  3. python3 scripts/prepare-web-preview.py /tmp/webdist /tmp/preview
+  3. python3 scripts/prepare-web-preview.py /tmp/webdist /tmp/preview [title] [tips.html]
+
+Optional title and tips file (HTML shown beside the phone on wide screens)
+default to the onboarding preview. For flows after onboarding, export with
+EXPO_PUBLIC_PREVIEW_SKIP_ONBOARDING=1 so the preview opens in the app.
 
 Absolute /_expo and /assets paths become relative, lazy route chunks resolve
 against <base>, and the router starts at "/". Wide screens get a phone frame.
@@ -38,8 +42,11 @@ html,body{background:#EDF6F1}
 #tips b{display:block;font-size:17px;margin-bottom:6px}#tips code{background:#fff;padding:1px 5px;border-radius:4px}}
 @media (max-width:1060px){#tips{display:none}}
 </style>'''
-html = html.replace('<title>MindBridge</title>', '<title>MindBridge onboarding preview</title>' + head)
+title = sys.argv[3] if len(sys.argv) > 3 else 'MindBridge onboarding preview'
+html = html.replace('<title>MindBridge</title>', '<title>' + title + '</title>' + head)
 tips = '''<div id="tips"><b>MindBridge onboarding preview</b>Built from PR 2 with mock sign-in. Nothing is sent anywhere.<br><br>OTP code: <code>123456</code> works, <code>000000</code> is expired, anything else is wrong.<br>Phone or email with <code>0000</code>: no connection screen.<br>Guardian screen: use the Approve, Decline and Expire buttons.<br><br>Reload to start again.</div>'''
+if len(sys.argv) > 4:
+    tips = '<div id="tips">' + open(sys.argv[4], encoding='utf-8').read() + '</div>'
 html = html.replace('<div id="root"></div>', tips + '<div id="root"></div>')
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(html)
 
