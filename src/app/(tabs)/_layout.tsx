@@ -7,10 +7,11 @@ import { useOnboarding } from '@/features/onboarding/OnboardingContext';
 import { useLayout } from '@/hooks/useLayout';
 
 export default function TabsLayout() {
-  const { completed, limitedAccess } = useOnboarding();
+  const { completed, limitedAccess, hydrated } = useOnboarding();
   const { nav } = useLayout();
-  // Set-up answers live in memory for now, so every cold start runs onboarding
-  // until the storage slice saves them on the device.
+  // Set-up is saved on the device; wait for it to be read so returning people
+  // are not sent through set-up again. The splash screen covers this moment.
+  if (!hydrated) return null;
   // TODO: in limited access, lock Journal and Insights (Figma 443:1055).
   if (!completed && !limitedAccess) return <Redirect href="/onboarding" />;
 

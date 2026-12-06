@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { authService, type AuthUser } from '@/services/auth';
 import type { GuardianRequest } from '@/services/consent/guardianConsent';
+import { deviceStore, type KeyValueStore } from '@/services/storage/keyValueStore';
+import { onLocalDataChanged } from '@/services/storage/localData';
 
 /** Bump when the privacy policy or the list of purposes changes, so people are asked again. */
 export const PRIVACY_POLICY_VERSION = '2026-12-draft';
@@ -16,7 +18,12 @@ export type ConsentRecord = {
   policyVersion: string;
   recordedAt: string; // ISO date
   purposes: Record<ConsentPurpose, boolean>;
+  /** Where the choice was made: first set-up or a later change in Profile. */
+  source?: 'onboarding' | 'settings';
 };
+
+/** Phase 1 ships in English only. Pidgin and Yoruba come with Phase 2 localisation. */
+export type AppLanguage = 'en';
 
 export type AgeBand = '16-17' | '18-24' | '25-34' | '35+';
 export type UserType = 'student' | 'professional' | 'freelancer';
@@ -29,20 +36,36 @@ type OnboardingState = {
   userType: UserType | null;
   /** Set-up is finished and the main app can open. */
   completed: boolean;
+  /** Earlier consent records, newest first, so changes can be shown (NDPA). */
+  consentHistory: ConsentRecord[];
+  language: AppLanguage;
 };
 
+/** Saved on the device so set-up runs once, not on every launch. */
+export const ONBOARDING_STORAGE_KEY = 'mindbridge.onboarding.v1';
+const MAX_CONSENT_HISTORY = 20;
+
 type OnboardingContextValue = OnboardingState & {
+  /** False until the saved state has been read. Wait for it before deciding where to send someone. */
+  hydrated: boolean;
   /** 16 to 17 and the guardian has not approved yet. */
   needsGuardianApproval: boolean;
   /** Waiting for a guardian: breathing tools and Need help are open, the rest is not. */
   limitedAccess: boolean;
-  recordConsent(purposes: Record<ConsentPurpose, boolean>): void;
+  recordConsent(purposes: Record<ConsentPurpose, boolean>, source?: ConsentRecord['source']): void;
+  setLanguage(language: AppLanguage): void;
   setAgeBand(band: AgeBand): void;
   setGuardianRequest(request: GuardianRequest | null): void;
   setUserType(type: UserType | null): void;
   complete(): void;
-  reset(): void;
+  /** Back to the start of set-up. `keepAnswers` keeps consent and set-up answers (sign-out that keeps data on the phone). */
+  reset(options?: { keepAnswers?: boolean }): void;
 };
+
+const previewSkip = process.env.EXPO_PUBLIC_PREVIEW_SKIP_ONBOARDING === '1';
+
+/** Preview builds open the main app with a sample signed-in person. */
+const PREVIEW_USER: AuthUser = { id: 'preview', method: 'email', isAnonymous: false, email: 'adaeze@example.com', isNewUser: false };
 
 const initial: OnboardingState = {
   user: null,
@@ -51,29 +74,79 @@ const initial: OnboardingState = {
   guardianRequest: null,
   userType: null,
   // Design previews of later flows start in the main app (set only in preview builds).
-  completed: process.env.EXPO_PUBLIC_PREVIEW_SKIP_ONBOARDING === '1',
+  completed: previewSkip,
+  consentHistory: [],
+  language: 'en',
 };
+
+type Saved = Omit<OnboardingState, 'user'> & {
+  /**
+   * Last signed-in person, shown in Profile. The mock auth forgets its session
+   * on restart; a real provider restores its own and wins over this.
+   */
+  user: AuthUser | null;
+};
+
+const fresh = (): OnboardingState => ({
+  ...initial,
+  user: authService.getCurrentUser() ?? (previewSkip ? PREVIEW_USER : null),
+});
 
 const OnboardingContext = createContext<OnboardingContextValue | null>(null);
 
 /**
- * Holds set-up answers in memory for now. Saving them on the device (and
- * syncing consent records to the backend) comes with the storage slice.
+ * Holds set-up answers and saves them on the device, so set-up runs once.
+ * Syncing consent records to the backend comes with the backend.
  */
-export function OnboardingProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<OnboardingState>({ ...initial, user: authService.getCurrentUser() });
+export function OnboardingProvider({ children, store = deviceStore }: { children: ReactNode; store?: KeyValueStore }) {
+  const [state, setState] = useState<OnboardingState>(fresh);
+  const [hydrated, setHydrated] = useState(false);
+  // Only write after the saved copy has been read, so a slow read never overwrites it.
+  const canSave = useRef(false);
+
+  const hydrate = useCallback(() => {
+    canSave.current = false;
+    return store
+      .get<Saved>(ONBOARDING_STORAGE_KEY)
+      .catch(() => null)
+      .then((saved) => {
+        const base = fresh();
+        setState(
+          saved
+            ? { ...base, ...saved, consentHistory: saved.consentHistory ?? [], user: authService.getCurrentUser() ?? saved.user ?? base.user }
+            : base,
+        );
+        canSave.current = true;
+        setHydrated(true);
+      });
+  }, [store]);
+
+  useEffect(() => {
+    hydrate();
+    // Read again after a wipe (sign-out, deletion) or a restore.
+    return onLocalDataChanged(() => {
+      hydrate();
+    });
+  }, [hydrate]);
+
+  useEffect(() => {
+    if (!canSave.current) return;
+    store.set<Saved>(ONBOARDING_STORAGE_KEY, state).catch(() => {});
+  }, [state, store]);
 
   useEffect(
     () => authService.onAuthStateChanged((user) => setState((s) => ({ ...s, user }))),
     [],
   );
 
-  const recordConsent = useCallback((purposes: Record<ConsentPurpose, boolean>) => {
+  const recordConsent = useCallback((purposes: Record<ConsentPurpose, boolean>, source: ConsentRecord['source'] = 'onboarding') => {
     setState((s) => ({
       ...s,
-      consent: { policyVersion: PRIVACY_POLICY_VERSION, recordedAt: new Date().toISOString(), purposes },
+      consent: { policyVersion: PRIVACY_POLICY_VERSION, recordedAt: new Date().toISOString(), purposes, source },
+      consentHistory: s.consent ? [s.consent, ...s.consentHistory].slice(0, MAX_CONSENT_HISTORY) : s.consentHistory,
     }));
   }, []);
+  const setLanguage = useCallback((language: AppLanguage) => setState((s) => ({ ...s, language })), []);
   const setAgeBand = useCallback((ageBand: AgeBand) => setState((s) => ({ ...s, ageBand })), []);
   const setGuardianRequest = useCallback(
     (guardianRequest: GuardianRequest | null) => setState((s) => ({ ...s, guardianRequest })),
@@ -81,22 +154,32 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   );
   const setUserType = useCallback((userType: UserType | null) => setState((s) => ({ ...s, userType })), []);
   const complete = useCallback(() => setState((s) => ({ ...s, completed: true })), []);
-  const reset = useCallback(() => setState({ ...initial, user: authService.getCurrentUser() }), []);
+  const reset = useCallback(
+    (options?: { keepAnswers?: boolean }) =>
+      setState((s) =>
+        options?.keepAnswers
+          ? { ...s, user: authService.getCurrentUser(), completed: false }
+          : { ...initial, completed: false, user: authService.getCurrentUser() },
+      ),
+    [],
+  );
 
   const value = useMemo<OnboardingContextValue>(
     () => ({
       ...state,
+      hydrated,
       needsGuardianApproval: state.ageBand === '16-17' && state.guardianRequest?.status !== 'approved',
       limitedAccess:
         !state.completed && state.ageBand === '16-17' && !!state.guardianRequest && state.guardianRequest.status !== 'approved',
       recordConsent,
+      setLanguage,
       setAgeBand,
       setGuardianRequest,
       setUserType,
       complete,
       reset,
     }),
-    [state, recordConsent, setAgeBand, setGuardianRequest, setUserType, complete, reset],
+    [state, hydrated, recordConsent, setLanguage, setAgeBand, setGuardianRequest, setUserType, complete, reset],
   );
 
   return <OnboardingContext.Provider value={value}>{children}</OnboardingContext.Provider>;

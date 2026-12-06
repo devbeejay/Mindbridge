@@ -59,6 +59,7 @@ export default function RootLayout() {
             <Stack.Screen name="journal/entry" />
             <Stack.Screen name="journal/check-in" />
             <Stack.Screen name="journal/reflection" />
+            <Stack.Screen name="account" />
             <Stack.Screen name="gallery" />
           </Stack>
           </JournalProvider>

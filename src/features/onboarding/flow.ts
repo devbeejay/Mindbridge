@@ -1,10 +1,17 @@
 import { router } from 'expo-router';
 
+import { accountService } from '@/services/account';
 import { AuthError, type AuthUser } from '@/services/auth';
 
-/** Where to go once someone is signed in. Returning users skip set-up. */
-export function routeAfterAuth(user: AuthUser, complete: () => void) {
-  if (user.isNewUser) {
+/**
+ * Where to go once someone is signed in. An account waiting to be deleted
+ * offers a restore first (14-day recovery). Returning users skip set-up.
+ */
+export async function routeAfterAuth(user: AuthUser, complete: () => void) {
+  const pending = await accountService.findPendingDeletion(user).catch(() => null);
+  if (pending) {
+    router.replace('/account/restore');
+  } else if (user.isNewUser) {
     router.replace('/onboarding/consent');
   } else {
     complete();
