@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 
 import { FlowIcon, type FlowIconName } from '@/components/icons/FlowIcon';
-import { Text } from '@/components/ui';
+import { spaceActivates, Text } from '@/components/ui';
 import { colors, fontFamily, minTapTarget, radius, space, typeScale } from '@/theme';
 
 /* -------------------------------------------------------------------------- */
@@ -147,8 +147,10 @@ export function CheckboxRow({ checked, onChange, label }: { checked: boolean; on
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
+      aria-checked={checked}
       accessibilityLabel={label}
       onPress={() => onChange(!checked)}
+      {...spaceActivates(() => onChange(!checked))}
       style={styles.checkRow}>
       <CheckboxBox checked={checked} />
       <Text variant="body3" style={[styles.flex1, { color: colors.heading }]}>
@@ -189,8 +191,10 @@ export function ChoiceCard({ title, subtitle, selected, onPress, icon }: ChoiceC
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ selected, checked: selected }}
+      aria-checked={selected}
       accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
       onPress={onPress}
+      {...spaceActivates(onPress)}
       style={({ pressed }) => [
         styles.choice,
         selected ? styles.choiceOn : styles.choiceOff,
@@ -285,7 +289,9 @@ export function SegmentedControl<T extends string>({
             key={o.value}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
+            aria-selected={active}
             onPress={() => onChange(o.value)}
+            {...spaceActivates(() => onChange(o.value))}
             style={[styles.segment, active && { backgroundColor: colors.primary }]}>
             <Text variant="label2" weight="medium" style={{ color: active ? colors.textOnPrimary : colors.textMuted }}>
               {o.label}
@@ -422,12 +428,12 @@ const styles = StyleSheet.create({
 
   segmented: {
     flexDirection: 'row',
-    minHeight: minTapTarget + 4,
+    minHeight: minTapTarget + 8,
     padding: 4,
     borderRadius: radius.full,
     backgroundColor: colors.surfaceMuted,
   },
-  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, minHeight: minTapTarget - 4 },
+  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, minHeight: minTapTarget },
 
   divider: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   dividerLine: { flex: 1, height: 1, backgroundColor: colors.border },

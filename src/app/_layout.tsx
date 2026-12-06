@@ -11,6 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { WebGlobalStyles } from '@/components/layout/WebGlobalStyles';
 import { CheckInProvider } from '@/features/checkin/CheckInContext';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingContext';
 import { colors } from '@/theme';
@@ -36,6 +37,7 @@ export default function RootLayout() {
   return (
     <OnboardingProvider>
       <CheckInProvider>
+        <WebGlobalStyles />
         <StatusBar style="dark" />
         <Stack
           screenOptions={{

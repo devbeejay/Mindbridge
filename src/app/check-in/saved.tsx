@@ -1,7 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { CheckInLayout, heroTitleStyle, MoodFace, StreakPill, TextLink } from '@/components/checkin';
+import { CheckInLayout, HeroTitle, MoodFace, StreakPill, TextLink } from '@/components/checkin';
 import { ListRow } from '@/components/onboarding';
 import { Button, Text } from '@/components/ui';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
@@ -22,7 +22,7 @@ export default function CheckInSavedScreen() {
       <View style={styles.hero}>
         <MoodFace mood={today.mood} size={96} />
         <View ref={headingRef} accessible accessibilityRole="header">
-          <Text style={heroTitleStyle}>{mood.label}. Saved.</Text>
+          <HeroTitle>{mood.label}. Saved.</HeroTitle>
         </View>
         {streak > 0 && <StreakPill days={streak} />}
         <TextLink

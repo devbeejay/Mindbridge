@@ -4,11 +4,13 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FlowIcon } from '@/components/icons/FlowIcon';
+import { ContentColumn } from '@/components/layout';
 import { Text } from '@/components/ui';
-import { colors, fontFamily, minTapTarget, radius, space, typeScale } from '@/theme';
+import { useLayout } from '@/hooks/useLayout';
+import { colors, fontFamily, minTapTarget, radius, scaleHeading, space, typeScale } from '@/theme';
 
 type OnboardingLayoutProps = {
-  /** Show the round back button (Figma: 44px, light border). */
+  /** Show the round back button (Figma: 44px, light border; 48 here for the tap-target floor). */
   showBack?: boolean;
   onBack?: () => void;
   /** Content shown at the right of the header row, e.g. Skip. */
@@ -22,8 +24,16 @@ type OnboardingLayoutProps = {
 };
 
 /**
- * Frame shared by the Flow 1 screens: safe area, 20px side padding, optional
- * header row, scrolling body and a bottom area for the main button.
+ * Frame shared by the Flow 1 screens: safe area, optional header row,
+ * scrolling body and a bottom area for the main button.
+ *
+ * Responsive: body and footer share one centred column (fluid on phones,
+ * at most 560 of content on tablets and desktops), so the main button lines
+ * up with the fields above it and never stretches across a wide screen.
+ * Phones pin the footer above the keyboard and bottom edge (Figma handoff
+ * note). Tablets and desktops have the height to spare, so the footer follows
+ * the content and the whole block is centred vertically; a button pinned to
+ * the bottom of a 900-tall window would sit far away from what it acts on.
  */
 export function OnboardingLayout({
   showBack = true,
@@ -35,23 +45,27 @@ export function OnboardingLayout({
   children,
 }: OnboardingLayoutProps) {
   const hasHeader = showBack || headerRight || headerCenter;
+  const pinFooter = useLayout().device === 'mobile';
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           style={styles.flex}
-          contentContainerStyle={[styles.body, { gap }]}
+          contentContainerStyle={[styles.scroll, !pinFooter && styles.scrollCentred]}
           keyboardShouldPersistTaps="handled">
-          {hasHeader && (
-            <View style={styles.header}>
-              {showBack ? <BackButton onPress={onBack} /> : <View style={styles.headerSlot} />}
-              {headerCenter}
-              {headerRight ?? <View style={styles.headerSlot} />}
-            </View>
-          )}
-          {children}
+          <ContentColumn grow={pinFooter} style={[styles.body, { gap }]}>
+            {hasHeader && (
+              <View style={styles.header}>
+                {showBack ? <BackButton onPress={onBack} /> : <View style={styles.headerSlot} />}
+                {headerCenter}
+                {headerRight ?? <View style={styles.headerSlot} />}
+              </View>
+            )}
+            {children}
+            {footer && !pinFooter && <View style={styles.inlineFooter}>{footer}</View>}
+          </ContentColumn>
         </ScrollView>
-        {footer && <View style={styles.footer}>{footer}</View>}
+        {footer && pinFooter && <ContentColumn style={styles.footer}>{footer}</ContentColumn>}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -88,9 +102,15 @@ export function SkipButton({ onPress, label = 'Skip' }: { onPress: () => void; l
 
 /** Title and subtitle block used at the top of most Flow 1 screens. */
 export function ScreenTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  const layout = useLayout();
+  const size = scaleHeading(typeScale.h5.fontSize ?? 24, layout);
   return (
     <View style={styles.title}>
-      <Text variant="h5" weight="bold" style={{ color: colors.heading }} accessibilityRole="header">
+      <Text
+        variant="h5"
+        weight="bold"
+        style={{ color: colors.heading, fontSize: size, lineHeight: Math.round(size * 1.25) }}
+        accessibilityRole="header">
         {title}
       </Text>
       {subtitle ? (
@@ -105,7 +125,10 @@ export function ScreenTitle({ title, subtitle }: { title: string; subtitle?: str
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  body: { flexGrow: 1, paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: space.lg },
+  scroll: { flexGrow: 1 },
+  scrollCentred: { justifyContent: 'center', paddingVertical: space.xl3 },
+  inlineFooter: { gap: space.sm, paddingTop: space.xs },
+  body: { paddingTop: space.sm, paddingBottom: space.lg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: minTapTarget },
   headerSlot: { width: minTapTarget, height: minTapTarget },
   back: {
@@ -128,7 +151,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: { gap: space.xs },
-  footer: { paddingHorizontal: space.md, paddingBottom: space.xs, paddingTop: space.xs, gap: space.sm },
+  footer: { paddingBottom: space.xs, paddingTop: space.xs, gap: space.sm },
 });
 
 // Exported for screens that need the same text style outside <Text variant>.

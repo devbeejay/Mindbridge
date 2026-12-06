@@ -1,7 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { CheckInLayout, heroTitleStyle, MoodFace } from '@/components/checkin';
+import { CheckInLayout, HeroTitle, MoodFace } from '@/components/checkin';
 import { ListRow } from '@/components/onboarding';
 import { Button, Text } from '@/components/ui';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
@@ -23,7 +23,7 @@ export default function RoughDayScreen() {
       <View style={styles.hero}>
         <MoodFace mood="rough" size={96} />
         <View ref={headingRef} accessible accessibilityRole="header">
-          <Text style={heroTitleStyle}>That sounds hard.</Text>
+          <HeroTitle>That sounds hard.</HeroTitle>
         </View>
         <Text color="textMuted" style={styles.center}>
           Your check-in is saved. Want something that might help right now?
