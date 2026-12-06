@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { FlowIcon, type FlowIconName } from '@/components/icons/FlowIcon';
-import { Card, CardDivider, HeroBadge, Note, OnboardingLayout, ScreenTitle } from '@/components/onboarding';
-import { Button, Text } from '@/components/ui';
+import { OnboardingLayout, ScreenTitle } from '@/components/onboarding';
+import { Button, Card, CardDivider, HeroBadge, Note, Text } from '@/components/ui';
 import { authService } from '@/services/auth';
 import { colors } from '@/theme';
 
@@ -50,7 +50,7 @@ export default function AnonymousScreen() {
         title="Stay anonymous"
         subtitle="Use MindBridge without telling us who you are. Nobody can see you use it."
       />
-      <Card padded>
+      <Card padding={4} gap={4}>
         {items.map((item, i) => (
           <View key={item.title}>
             {i > 0 && <CardDivider />}

@@ -1,77 +1,78 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { Card, Text, Touchable } from '@/components/ui';
 import { moods } from '@/features/checkin/moods';
 import type { MoodId } from '@/services/checkins';
-import { colors, minTapTarget, radius, space } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { MoodFace } from './MoodFace';
 
-/**
- * "Mood check-in" card from Figma (375:867): five faces, one tap saves.
- * Faces are 52px at 390 and 360 wide, and 44px at 320 (Responsive check).
- * Tablets and desktops pass a larger faceSize. Each face is a flexible cell, so
- * the five always share the card width and never push it wider than the screen.
- */
-export function MoodPicker({
-  selected,
-  onSelect,
-  compact = false,
-  faceSize,
-}: {
+export type MoodPickerProps = {
   selected: MoodId | null;
   onSelect: (mood: MoodId) => void;
   /** 320-wide screens: smaller faces so all five fit. */
   compact?: boolean;
   /** Override the face size, e.g. larger on tablets and desktops. */
   faceSize?: number;
-}) {
+  /** Line above the faces. */
+  hint?: string;
+  disabled?: boolean;
+};
+
+/**
+ * "Mood check-in" card (Figma 375:867): five faces, one tap saves. Faces are
+ * 52 on phones, 44 under 340 wide; tablets and desktops pass a larger size.
+ * Each face is a flexible cell, so the five share the width and never push the
+ * card wider than the screen. Announced as a radio group: "Okay, selected".
+ */
+export function MoodPicker({
+  selected,
+  onSelect,
+  compact = false,
+  faceSize,
+  hint = 'Tap one to save. Takes 2 seconds.',
+  disabled = false,
+}: MoodPickerProps) {
+  const t = useTheme();
   return (
-    <View style={[styles.card, compact && styles.cardCompact]}>
-      {/* Figma: 14px; raised to the 16sp floor. */}
-      <Text variant="body3" color="textMuted">
-        Tap one to save. Takes 2 seconds.
+    <Card padding={compact ? 3 : 4} gap={3}>
+      <Text variant="caption" color="inkMuted">
+        {hint}
       </Text>
       <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel="How are you feeling right now?">
         {moods.map((m) => {
           const isSelected = selected === m.id;
           return (
-            <Pressable
+            <Touchable
               key={m.id}
-              accessibilityRole="button"
+              accessibilityRole="radio"
               accessibilityLabel={m.label}
-              accessibilityState={{ selected: isSelected }}
-              aria-pressed={isSelected}
+              state={{ checked: isSelected, selected: isSelected, disabled }}
               onPress={() => onSelect(m.id)}
-              style={({ pressed }) => [styles.mood, pressed && { opacity: 0.75 }]}>
+              radius={t.radii.md}
+              style={[
+                styles.mood,
+                {
+                  minWidth: t.sizes.tapMin,
+                  gap: t.spacing[1],
+                  borderRadius: t.radii.md,
+                  paddingVertical: t.spacing[1],
+                },
+              ]}>
               <MoodFace mood={m.id} size={faceSize ?? (compact ? 44 : 52)} selected={isSelected} />
-              {/* Figma: 12px; raised to the 16sp floor. */}
-              <Text
-                variant="label3"
-                weight={isSelected ? 'bold' : 'medium'}
-                numberOfLines={1}
-                style={styles.label}>
+              <Text variant={isSelected ? 'labelStrong' : 'label'} numberOfLines={1} style={styles.label}>
                 {m.label}
               </Text>
-            </Pressable>
+            </Touchable>
           );
         })}
       </View>
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: 14,
-    padding: space.base,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.background,
-  },
-  cardCompact: { paddingHorizontal: space.sm },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
-  mood: { flex: 1, minWidth: minTapTarget, alignItems: 'center', gap: 6, borderRadius: radius.xl, paddingVertical: space.xs2 },
+  mood: { flex: 1, alignItems: 'center' },
   label: { textAlign: 'center' },
 });

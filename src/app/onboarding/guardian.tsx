@@ -2,16 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import {
-  CheckboxRow,
-  HeroBadge,
-  InlineError,
-  Note,
-  OnboardingLayout,
-  ScreenTitle,
-  TextField,
-} from '@/components/onboarding';
-import { Button } from '@/components/ui';
+import { OnboardingLayout, ScreenTitle } from '@/components/onboarding';
+import { Button, Checkbox, HeroBadge, InlineError, Note, TextField } from '@/components/ui';
 import { useOnboarding } from '@/features/onboarding/OnboardingContext';
 import { guardianConsentService } from '@/services/consent/guardianConsent';
 import { space } from '@/theme';
@@ -77,7 +69,7 @@ export default function GuardianRequestScreen() {
           error={contact.length > 4 && !contactValid ? 'Enter an email address or a phone number with +234.' : undefined}
         />
       </View>
-      <CheckboxRow
+      <Checkbox
         checked={confirmed}
         onChange={setConfirmed}
         label="I confirm this person is my parent or legal guardian."

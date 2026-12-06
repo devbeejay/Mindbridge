@@ -1,46 +1,50 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
 
 import { Icon } from '@/components/icons/Icon';
-import { colors, fontFamily, minTapTarget, radius, space, typeScale } from '@/theme';
+import { useTheme } from '@/theme';
 
+import { Touchable, type TouchableProps } from './primitives';
 import { Text } from './Text';
 
+export type GetHelpButtonProps = Omit<TouchableProps, 'children' | 'style'> & {
+  label?: string;
+  /** Floating over scrolling content (tab screens): adds the float shadow. */
+  floating?: boolean;
+};
+
 /**
- * "Get help" pill from Figma (node 465:1507). Per the handoff notes it must be
- * visible on every main screen and work offline, so it only opens a local route.
+ * "Get help" pill (Figma 465:1507). Same label and place on every main screen,
+ * and it works offline: by default it only opens the local Need help route.
  */
-export function GetHelpButton() {
+export function GetHelpButton({ label = 'Get help', floating = false, onPress, ...rest }: GetHelpButtonProps) {
+  const t = useTheme();
   return (
-    <Pressable
+    <Touchable
       accessibilityRole="button"
-      accessibilityLabel="Get help"
+      accessibilityLabel={label}
       accessibilityHint="Opens crisis support and helplines"
-      onPress={() => router.push('/need-help')}
+      onPress={onPress ?? (() => router.push('/need-help'))}
       hitSlop={4}
-      style={({ pressed }) => [styles.pill, pressed && { opacity: 0.85 }]}>
-      <Icon name="heart" color={colors.helpIcon} />
-      <Text style={styles.label}>Get help</Text>
-    </Pressable>
+      radius={t.radii.full}
+      style={[
+        {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: t.spacing[2],
+          minHeight: t.sizes.tapMin,
+          paddingHorizontal: t.spacing[4],
+          borderRadius: t.radii.full,
+          backgroundColor: t.colors.helpBg,
+          borderColor: t.colors.helpBorder,
+          borderWidth: t.sizes.strokeStrong,
+        },
+        floating && t.elevation.float,
+      ]}
+      {...rest}>
+      <Icon name="heart" color={t.colors.helpIcon} />
+      <Text variant="labelStrong" style={{ color: t.colors.helpInk }}>
+        {label}
+      </Text>
+    </Touchable>
   );
 }
-
-const styles = StyleSheet.create({
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.xs,
-    minHeight: minTapTarget,
-    paddingHorizontal: space.base,
-    borderRadius: radius.full,
-    backgroundColor: colors.helpBackground,
-    borderColor: colors.helpBorder,
-    borderWidth: 1.5,
-  },
-  label: {
-    // Figma uses 14px here; raised to the 16sp floor from PRD v1.2.
-    ...typeScale.label2,
-    fontFamily: fontFamily.semiBold,
-    color: colors.helpText,
-  },
-});

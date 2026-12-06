@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
-import { HeroBadge, InlineError, Note, OnboardingLayout, ScreenTitle, TextField } from '@/components/onboarding';
-import { Button } from '@/components/ui';
+import { OnboardingLayout, ScreenTitle } from '@/components/onboarding';
+import { Button, HeroBadge, InlineError, Note, TextField } from '@/components/ui';
 import { authErrorMessage, isNetworkError } from '@/features/onboarding/flow';
 import { authService, maskEmail } from '@/services/auth';
 

@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { HeroBadge, ListRow, Note, OnboardingLayout } from '@/components/onboarding';
-import { Button, Text } from '@/components/ui';
+import { OnboardingLayout } from '@/components/onboarding';
+import { Button, HeroBadge, ListRow, Note, Text } from '@/components/ui';
 import { colors } from '@/theme';
 
 /** Figma: Flow 1 / Age check · under 16 (443:1107). */

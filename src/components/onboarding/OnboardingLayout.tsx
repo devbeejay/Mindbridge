@@ -1,13 +1,12 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { FlowIcon } from '@/components/icons/FlowIcon';
 import { ContentColumn } from '@/components/layout';
-import { Text } from '@/components/ui';
+import { Button, IconButton, Text } from '@/components/ui';
 import { useLayout } from '@/hooks/useLayout';
-import { colors, fontFamily, minTapTarget, radius, scaleHeading, space, typeScale } from '@/theme';
+import { colors, minTapTarget, scaleHeading, space, textStyles } from '@/theme';
 
 type OnboardingLayoutProps = {
   /** Show the round back button (Figma: 44px, light border; 48 here for the tap-target floor). */
@@ -73,48 +72,34 @@ export function OnboardingLayout({
 
 export function BackButton({ onPress }: { onPress?: () => void }) {
   return (
-    <Pressable
-      accessibilityRole="button"
+    <IconButton
+      icon="chevronLeft"
       accessibilityLabel="Go back"
-      hitSlop={4}
       onPress={onPress ?? (() => (router.canGoBack() ? router.back() : router.replace('/onboarding/sign-up')))}
-      style={({ pressed }) => [styles.back, pressed && { opacity: 0.7 }]}>
-      <FlowIcon name="chevronLeft" />
-    </Pressable>
+    />
   );
 }
 
 /** Small pill used for "Skip" on the welcome and user-type screens. */
 export function SkipButton({ onPress, label = 'Skip' }: { onPress: () => void; label?: string }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={({ pressed }) => [styles.skip, pressed && { opacity: 0.7 }]}>
-      {/* Figma uses label-3 (12px) here; raised to the 16sp floor. */}
-      <Text variant="label3" weight="medium" color="textMuted">
-        {label}
-      </Text>
-    </Pressable>
-  );
+  return <Button variant="neutral" size="md" fullWidth={false} label={label} onPress={onPress} />;
 }
 
 /** Title and subtitle block used at the top of most Flow 1 screens. */
 export function ScreenTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   const layout = useLayout();
-  const size = scaleHeading(typeScale.h5.fontSize ?? 24, layout);
+  const size = scaleHeading(textStyles.title1.fontSize, layout);
   return (
     <View style={styles.title}>
       <Text
-        variant="h5"
-        weight="bold"
-        style={{ color: colors.heading, fontSize: size, lineHeight: Math.round(size * 1.25) }}
+        variant="title1"
+        color="pine"
+        style={{ fontSize: size, lineHeight: Math.round(size * (textStyles.title1.lineHeight / textStyles.title1.fontSize)) }}
         accessibilityRole="header">
         {title}
       </Text>
       {subtitle ? (
-        <Text variant="label2" color="textMuted">
+        <Text variant="caption" color="inkMuted">
           {subtitle}
         </Text>
       ) : null}
@@ -131,32 +116,6 @@ const styles = StyleSheet.create({
   body: { paddingTop: space.sm, paddingBottom: space.lg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: minTapTarget },
   headerSlot: { width: minTapTarget, height: minTapTarget },
-  back: {
-    width: minTapTarget,
-    height: minTapTarget,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  skip: {
-    minHeight: minTapTarget,
-    minWidth: minTapTarget,
-    paddingHorizontal: space.sm,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   title: { gap: space.xs },
   footer: { paddingBottom: space.xs, paddingTop: space.xs, gap: space.sm },
 });
-
-// Exported for screens that need the same text style outside <Text variant>.
-export const linkTextStyle = {
-  ...typeScale.label2,
-  fontFamily: fontFamily.semiBold,
-  color: colors.primary,
-};

@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { ListRow, OnboardingLayout } from '@/components/onboarding';
-import { Button, Text } from '@/components/ui';
+import { OnboardingLayout } from '@/components/onboarding';
+import { Button, ListRow, Text } from '@/components/ui';
 import { colors } from '@/theme';
 
 /**

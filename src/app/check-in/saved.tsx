@@ -1,14 +1,13 @@
 import { Redirect, router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { CheckInLayout, HeroTitle, MoodFace, StreakPill, TextLink } from '@/components/checkin';
-import { ListRow } from '@/components/onboarding';
-import { Button, Text } from '@/components/ui';
+import { CheckInLayout, HeroTitle, MoodFace, StreakPill } from '@/components/checkin';
+import { Button, Card, ListRow, Text } from '@/components/ui';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
 import { moodById } from '@/features/checkin/moods';
 import { finishCheckIn, goHome, goHomeThen } from '@/features/checkin/navigation';
 import { useFocusOnMount } from '@/features/checkin/useFocusOnMount';
-import { colors, space } from '@/theme';
+import { space } from '@/theme';
 
 /** Figma: Flow 2 / Check-in 1 · Saved (419:1023). */
 export default function CheckInSavedScreen() {
@@ -25,7 +24,8 @@ export default function CheckInSavedScreen() {
           <HeroTitle>{mood.label}. Saved.</HeroTitle>
         </View>
         {streak > 0 && <StreakPill days={streak} />}
-        <TextLink
+        <Button
+          variant="text"
           label="Wrong mood? Change it"
           onPress={() => {
             setChangingMood(true);
@@ -34,7 +34,7 @@ export default function CheckInSavedScreen() {
         />
       </View>
 
-      <View style={styles.card}>
+      <Card gap={3}>
         <Text variant="body1" weight="semiBold" accessibilityRole="header">
           Add a little detail?
         </Text>
@@ -43,7 +43,7 @@ export default function CheckInSavedScreen() {
         </Text>
         <Button label="Add detail" onPress={() => router.push('/check-in/detail')} />
         <Button variant="secondary" label="Done for now" onPress={() => finishCheckIn(reminderPrefs)} />
-      </View>
+      </Card>
 
       <Text variant="body1" weight="semiBold" accessibilityRole="header">
         Suggested for you
@@ -60,5 +60,4 @@ export default function CheckInSavedScreen() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: 10, paddingVertical: space.xs },
-  card: { gap: space.sm, padding: space.base, borderRadius: 20, borderWidth: 1, borderColor: colors.border },
 });

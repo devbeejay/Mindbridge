@@ -1,15 +1,15 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, useWindowDimensions, View, type ListViewToken } from 'react-native';
+import { FlatList, StyleSheet, useWindowDimensions, View, type ListViewToken } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { SkipButton } from '@/components/onboarding';
 import { privateStoryArt } from '@/components/onboarding/welcomeArt';
-import { Button, Text } from '@/components/ui';
+import { Button, ProgressDots, Text } from '@/components/ui';
 import { useLayout } from '@/hooks/useLayout';
-import { colors, radius, scaleHeading, space, typeScale } from '@/theme';
+import { colors, scaleHeading, space, typeScale } from '@/theme';
 
 type Slide = { key: string; title: string; body: string } & (
   | { kind: 'image'; source: number; artWidth: number; artHeight: number }
@@ -148,24 +148,13 @@ export default function WelcomeScreen() {
           )}
         />
         <View style={[styles.bottom, { paddingHorizontal: layout.margin }]}>
-          <View style={styles.dots} accessibilityLabel={`Slide ${index + 1} of ${slides.length}`} accessible>
-            {slides.map((s, i) => (
-              <View key={s.key} style={[styles.dot, i === index && styles.dotActive]} />
-            ))}
-          </View>
+          <ProgressDots count={slides.length} index={index} accessibilityLabel={`Slide ${index + 1} of ${slides.length}`} />
           {isLast ? (
             <Button label="Get Started" onPress={goNext} />
           ) : (
             <View style={[styles.buttonRow, index > 0 && styles.buttonRowSplit]}>
               {index > 0 && (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => goTo(index - 1)}
-                  style={({ pressed }) => [styles.back, pressed && { opacity: 0.7 }]}>
-                  <Text variant="label1" weight="medium" color="textMuted">
-                    Back
-                  </Text>
-                </Pressable>
+                <Button variant="text" label="Back" accessibilityLabel="Previous slide" onPress={() => goTo(index - 1)} />
               )}
               <Button label="Next" fullWidth={false} onPress={goNext} style={styles.next} />
             </View>
@@ -190,12 +179,8 @@ const styles = StyleSheet.create({
   title: { color: colors.heading, textAlign: 'center' },
   center: { textAlign: 'center' },
   bottom: { paddingBottom: space.base, gap: space.sm },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.border },
-  dotActive: { width: 20, backgroundColor: colors.primary },
   buttonRow: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },
   buttonRowSplit: { justifyContent: 'space-between' },
-  back: { minHeight: 48, justifyContent: 'center', paddingHorizontal: space.lg, borderRadius: radius.full },
   hidden: { opacity: 0 },
   next: { paddingHorizontal: space.lg },
 });

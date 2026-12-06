@@ -2,8 +2,7 @@ import { Redirect, router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { CheckInLayout, HeroTitle, MoodFace } from '@/components/checkin';
-import { ListRow } from '@/components/onboarding';
-import { Button, Text } from '@/components/ui';
+import { Button, ListRow, Text } from '@/components/ui';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
 import { goHome, goHomeThen } from '@/features/checkin/navigation';
 import { useFocusOnMount } from '@/features/checkin/useFocusOnMount';

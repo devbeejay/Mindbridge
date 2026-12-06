@@ -14,7 +14,8 @@ import { useEffect } from 'react';
 import { WebGlobalStyles } from '@/components/layout/WebGlobalStyles';
 import { CheckInProvider } from '@/features/checkin/CheckInContext';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingContext';
-import { colors } from '@/theme';
+import { deviceStore } from '@/services/storage/keyValueStore';
+import { colors, ThemeProvider } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -35,25 +36,28 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <OnboardingProvider>
-      <CheckInProvider>
-        <WebGlobalStyles />
-        <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-          }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="onboarding" />
-          <Stack.Screen name="need-help" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="check-in/saved" />
-          <Stack.Screen name="check-in/rough-day" />
-          <Stack.Screen name="check-in/detail" />
-          <Stack.Screen name="check-in/detail-saved" />
-          <Stack.Screen name="check-in/reminders" />
-        </Stack>
-      </CheckInProvider>
-    </OnboardingProvider>
+    <ThemeProvider store={deviceStore}>
+      <OnboardingProvider>
+        <CheckInProvider>
+          <WebGlobalStyles />
+          <StatusBar style="dark" />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.background },
+            }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="onboarding" />
+            <Stack.Screen name="need-help" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="check-in/saved" />
+            <Stack.Screen name="check-in/rough-day" />
+            <Stack.Screen name="check-in/detail" />
+            <Stack.Screen name="check-in/detail-saved" />
+            <Stack.Screen name="check-in/reminders" />
+          <Stack.Screen name="gallery" />
+          </Stack>
+        </CheckInProvider>
+      </OnboardingProvider>
+    </ThemeProvider>
   );
 }

@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
-import { Note, OnboardingLayout, ScreenTitle, TextField } from '@/components/onboarding';
-import { Button, Text } from '@/components/ui';
+import { OnboardingLayout, ScreenTitle } from '@/components/onboarding';
+import { Button, Note, Text, TextField } from '@/components/ui';
 import { isNetworkError } from '@/features/onboarding/flow';
 import { authService } from '@/services/auth';
 import { space } from '@/theme';
@@ -68,7 +68,7 @@ export default function NoConnectionScreen() {
           autoComplete="tel"
         />
       ) : (
-        <TextField label="Email address" icon="mail" value={params.email ?? ''} editable={false} />
+        <TextField label="Email address" icon="mail" value={params.email ?? ''} disabled />
       )}
       <Button label="Try again" loading={busy} disabled={busy} onPress={retry} style={{ marginTop: space.xxs }} />
       <Button label="Use MindBridge offline" variant="secondary" disabled={busy} onPress={useOffline} />

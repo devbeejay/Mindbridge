@@ -1,15 +1,15 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AppState, Pressable, StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 
 import { FlowIcon } from '@/components/icons/FlowIcon';
-import { Card, CardDivider, Note, OnboardingLayout } from '@/components/onboarding';
-import { Button, RowSwitch, spaceActivates, Text } from '@/components/ui';
+import { OnboardingLayout } from '@/components/onboarding';
+import { Button, Card, CardDivider, Note, SwitchRow, Text } from '@/components/ui';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
 import { formatClock } from '@/features/checkin/dates';
 import { goHome } from '@/features/checkin/navigation';
 import { notificationService } from '@/services/notifications';
-import { colors, fontFamily, minTapTarget, radius, space } from '@/theme';
+import { colors, fontFamily, radius, space } from '@/theme';
 
 /** Times offered by the reminder chip; tapping moves to the next one. */
 const REMINDER_TIMES = ['20:00', '21:00', '07:00', '12:00', '18:00'];
@@ -70,11 +70,7 @@ export default function RemindersScreen() {
       gap={22}
       onBack={() => (router.canGoBack() ? router.back() : goHome())}
       headerRight={
-        <Pressable accessibilityRole="button" onPress={notNow} style={styles.skip} hitSlop={4}>
-          <Text variant="label2" weight="medium" color="primary">
-            Skip
-          </Text>
-        </Pressable>
+        <Button variant="text" label="Skip" accessibilityLabel="Skip reminders" onPress={notNow} />
       }
       footer={
         <View style={styles.actions}>
@@ -83,11 +79,7 @@ export default function RemindersScreen() {
           ) : (
             <Button label="Allow notifications" loading={busy} onPress={allow} />
           )}
-          <Pressable accessibilityRole="button" onPress={notNow} style={styles.textButton}>
-            <Text variant="label2" weight="medium" color="primary">
-              {denied ? 'Continue without reminders' : 'Not now'}
-            </Text>
-          </Pressable>
+          <Button variant="text" label={denied ? 'Continue without reminders' : 'Not now'} onPress={notNow} style={styles.selfCenter} />
         </View>
       }>
       <View style={styles.hero} aria-hidden>
@@ -111,46 +103,31 @@ export default function RemindersScreen() {
         <Note icon="info">Check-ins, breathing and Get help all work without reminders.</Note>
       ) : (
         <>
-          <Card>
+          <Card padding={0}>
             <View style={styles.row}>
               <View style={styles.flex1}>
-                <Text weight="semiBold" style={styles.rowTitle}>
+                <Text variant="labelStrong" color="pine">
                   Daily check-in reminder
                 </Text>
-                <Text variant="label3" color="textMuted">
+                <Text variant="caption" color="inkMuted">
                   A quick prompt at a time you choose
                 </Text>
               </View>
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                label={formatClock(time)}
                 accessibilityLabel={`Reminder time, ${formatClock(time)}`}
                 accessibilityHint="Changes to the next time"
+                fullWidth={false}
                 onPress={nextTime}
-                style={({ pressed }) => [styles.timeChip, pressed && { opacity: 0.85 }]}>
-                <Text weight="medium" style={{ color: colors.textOnPrimary }}>
-                  {formatClock(time)}
-                </Text>
-              </Pressable>
+              />
             </View>
             <CardDivider />
-            <Pressable
-              accessibilityRole="switch"
-              accessibilityState={{ checked: streakNudge }}
-              aria-checked={streakNudge}
-              accessibilityLabel="Streak nudge. Only if you are about to miss a day"
-              onPress={() => setStreakNudge((v) => !v)}
-              {...spaceActivates(() => setStreakNudge((v) => !v))}
-              style={styles.row}>
-              <View style={styles.flex1}>
-                <Text weight="semiBold" style={styles.rowTitle}>
-                  Streak nudge
-                </Text>
-                <Text variant="label3" color="textMuted">
-                  Only if you are about to miss a day
-                </Text>
-              </View>
-              <RowSwitch value={streakNudge} onValueChange={setStreakNudge} />
-            </Pressable>
+            <SwitchRow
+              title="Streak nudge"
+              description="Only if you are about to miss a day"
+              value={streakNudge}
+              onValueChange={setStreakNudge}
+            />
           </Card>
           <Note icon="info">You can change or turn these off any time in Profile.</Note>
         </>
@@ -162,7 +139,7 @@ export default function RemindersScreen() {
 const styles = StyleSheet.create({
   flex1: { flex: 1 },
   center: { textAlign: 'center' },
-  skip: { minHeight: minTapTarget, minWidth: minTapTarget, alignItems: 'flex-end', justifyContent: 'center' },
+  selfCenter: { alignSelf: 'center' },
   hero: {
     alignSelf: 'center',
     width: 120,
@@ -183,14 +160,5 @@ const styles = StyleSheet.create({
   titleBlock: { gap: space.xs },
   title: { fontFamily: fontFamily.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.15, color: colors.heading, textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.base },
-  rowTitle: { color: colors.heading },
-  timeChip: {
-    minHeight: minTapTarget,
-    paddingHorizontal: space.base,
-    borderRadius: radius.full,
-    backgroundColor: colors.primary,
-    justifyContent: 'center',
-  },
   actions: { gap: 10, alignItems: 'stretch' },
-  textButton: { minHeight: minTapTarget, alignItems: 'center', justifyContent: 'center' },
 });

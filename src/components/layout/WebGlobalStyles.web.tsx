@@ -1,4 +1,4 @@
-import { colors } from '@/theme';
+import { colors, lightColors } from '@/theme';
 
 /**
  * Web-only rules that React Native styles can't express.
@@ -14,6 +14,7 @@ const css = `
   outline: 2px solid ${colors.primary} !important;
   outline-offset: 2px;
 }
+[data-ondark="true"]:focus-visible { outline-color: ${lightColors.focusOnDark} !important; }
 img, svg, video { max-width: 100%; }
 `;
 
