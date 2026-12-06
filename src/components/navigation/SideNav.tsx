@@ -12,7 +12,7 @@ import { bottomNavItems, NAV_MAX_FONT_SCALE, type NavProps } from './BottomNav';
 import { useRovingTabs } from './useRovingTabs';
 
 type SideNavProps = NavProps & {
-  /** rail: tablets (768 to 1023), icon over label. sidebar: desktop (1024 and up), icon beside label. */
+  /** rail: tablets (834 to 1279), icon over label. sidebar: desktop (1280 and up), icon beside label. */
   variant: 'rail' | 'sidebar';
 };
 
@@ -21,7 +21,7 @@ type SideNavProps = NavProps & {
  * icons, colours and keyboard behaviour as the phone tab bar, so people who
  * switch devices find things in the same place.
  *
- * Why a side nav: a bottom bar stretched across 768 to 1440 puts five small
+ * Why a side nav: a bottom bar stretched across 834 to 1440 puts five small
  * targets far apart and far from the content, and it eats vertical space on
  * landscape tablets and laptops. A left rail is where tablet and desktop users
  * expect the main sections.

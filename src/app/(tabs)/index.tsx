@@ -23,11 +23,8 @@ import { colors, fontFamily, radius, scaleHeading, space } from '@/theme';
 export default function TodayScreen() {
   const { ready, today, streak, saveMood, changingMood, setChangingMood } = useCheckIns();
   const layout = useLayout();
-  // Split into two columns only when the content area can hold a 520+ check-in
-  // column and a 340+ side column (about 1160 wide and up). Below that, small
-  // desktops (1024) keep the tablet layout so the side cards don't get cramped.
-  const contentWidth = layout.width - layout.navWidth - layout.margin * 2;
-  const split = layout.device === 'desktop' && contentWidth >= 880;
+  // Desktop (1280 and up): check-in and suggestions side by side.
+  const split = layout.device === 'desktop';
 
   // Leaving Today ends "change mood" mode.
   useFocusEffect(useCallback(() => () => setChangingMood(false), [setChangingMood]));
@@ -151,7 +148,7 @@ export default function TodayScreen() {
           </View>
 
           {split ? (
-            // Wide desktop: check-in is the main column (about 60%), suggestions sit beside it.
+            // Desktop: check-in is the main column (about 60%), suggestions sit beside it.
             // Reading order stays the same as on phones: check-in first, then suggestions.
             <View style={[styles.split, { gap: layout.gutter }]}>
               <View style={styles.main}>{checkIn}</View>
