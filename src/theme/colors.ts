@@ -95,8 +95,16 @@ export const colors = {
   primarySoft: '#EDF6F1', // raw hex in designs (Button/soft, selected rows)
   primaryTint: palette.brandWellness[50], // active tab pill
 
+  primaryOnDark: '#147354', // raw hex in designs: icon circle on a selected card
+  primaryTintText: palette.brandWellness[50], // secondary text on a selected (dark green) card
+  heading: palette.brandWellness[900], // titles and strong text in Flow 1
+
   // Surfaces
   background: palette.surface[50],
+  surfaceMuted: palette.surface[100], // segmented control, info note, locked rows
+  tileMuted: '#ECECEC', // raw hex in designs: icon tile on a locked row
+  appleButton: '#0B1F22', // raw hex in designs: Continue with Apple
+
   backgroundAlt: '#F8FAFB', // raw hex in designs
   border: palette.surface[200],
 
@@ -105,9 +113,13 @@ export const colors = {
   textMuted: '#5F6B72', // raw hex in designs: secondary text, inactive tabs
   textOnPrimary: '#FFFFFF',
   textNavActive: palette.brandWellness[900],
+  textSubtle: palette.surface[600], // divider labels
+  placeholder: palette.surface[500],
+  inputBorderStrong: palette.surface[500],
 
   // Danger (destructive buttons, emergency call). Raw hex in designs.
   danger: '#B42318',
+  dangerSoft: palette.statusCrisis[50],
 
   // Get help pill (raw hex in designs)
   helpBackground: '#FEF3C7',

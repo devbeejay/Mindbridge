@@ -1,0 +1,53 @@
+import { router } from 'expo-router';
+
+import { AuthError, type AuthUser } from '@/services/auth';
+
+/** Where to go once someone is signed in. Returning users skip set-up. */
+export function routeAfterAuth(user: AuthUser, complete: () => void) {
+  if (user.isNewUser) {
+    router.replace('/onboarding/consent');
+  } else {
+    complete();
+    router.replace('/');
+  }
+}
+
+/** Friendly copy for each auth error. Network errors go to their own screen instead. */
+export function authErrorMessage(err: unknown): string {
+  const code = err instanceof AuthError ? err.code : 'unknown';
+  switch (code) {
+    case 'invalid-code':
+    case 'code-expired':
+      return "That code didn't work. It may have expired.";
+    case 'too-many-attempts':
+      return 'Too many wrong tries. Please wait 10 minutes, then ask for a new code.';
+    case 'resend-too-soon':
+      return 'Please wait a moment before asking for a new code.';
+    case 'invalid-phone':
+      return 'Please check the phone number. Include the country code, like +234.';
+    case 'invalid-email':
+      return 'Please check the email address.';
+    case 'weak-password':
+      return 'Use at least 8 characters for your password.';
+    case 'wrong-credentials':
+      return "That email and password don't match. Try again or reset your password.";
+    case 'email-in-use':
+      return 'That email already has an account. Sign in instead.';
+    case 'cancelled':
+      return '';
+    case 'network':
+      return 'No connection. Please try again when you are back online.';
+    default:
+      return 'Something went wrong. Please try again.';
+  }
+}
+
+export const isNetworkError = (err: unknown) => err instanceof AuthError && err.code === 'network';
+
+/** "0:42" style countdown text. */
+export function formatCountdown(ms: number) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
