@@ -10,6 +10,7 @@ import { Button, Card, Chip, FieldMessage, IconButton, Note, SelectGroup, Text }
 import { wordCount } from '@/features/journal/format';
 import { newEntryId, useJournal } from '@/features/journal/JournalContext';
 import { nextPrompt, promptById, promptForDay, tagOptions } from '@/features/journal/prompts';
+import { useIsOffline } from '@/features/sync/SyncContext';
 import { useLayout } from '@/hooks/useLayout';
 import type { JournalTag } from '@/services/journal';
 import { useTheme } from '@/theme';
@@ -31,6 +32,7 @@ export default function JournalEntryScreen() {
   const layout = useLayout();
   const params = useLocalSearchParams<{ id?: string; prompt?: string; promptId?: string }>();
   const { entries, draft, saveDraft, saveEntry, unsaved, retryUnsaved } = useJournal();
+  const offline = useIsOffline();
 
   const existing = params.id ? entries.find((e) => e.id === params.id) : undefined;
   // Pick up an unfinished new entry from last time (offline-first: nothing typed is lost).
@@ -71,7 +73,9 @@ export default function JournalEntryScreen() {
     setSaving(true);
     try {
       const { showSafetyCheckIn } = await saveEntry({ id, body, tags, promptId });
+      // Safety check-in comes first; otherwise, with no connection, say where the entry is (Flow 6).
       if (showSafetyCheckIn) router.replace('/journal/check-in');
+      else if (offline) router.replace('/sync/saved-offline');
       else leave();
     } catch {
       setFailed(true);

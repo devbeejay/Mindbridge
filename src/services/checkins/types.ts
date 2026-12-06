@@ -34,7 +34,14 @@ export type CheckIn = {
   sync: 'pending' | 'synced';
 };
 
-/** Reminder choices from the Notification permission screen. */
+/** Hours when no reminder is sent (Flow 6 Reminder settings). 24h "HH:MM", may cross midnight. */
+export type QuietHours = {
+  enabled: boolean;
+  start: string;
+  end: string;
+};
+
+/** Reminder choices from the Notification permission screen and Reminder settings (Flow 6). */
 export type ReminderPrefs = {
   /** When the permission screen was shown, so it is only offered once. */
   promptedAt: string | null;
@@ -42,6 +49,9 @@ export type ReminderPrefs = {
   /** 24h "HH:MM". */
   reminderTime: string;
   streakNudge: boolean;
+  /** "Sunday evening, when it is ready" (Flow 6). */
+  weeklyReflection: boolean;
+  quietHours: QuietHours;
 };
 
 /** Where check-ins live. The app only talks to this interface. */

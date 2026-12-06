@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MoodFace, MoodPicker, StreakBanner } from '@/components/checkin';
+import { OfflineBanner, SyncFootnote } from '@/components/sync';
 import { Columns, ContentColumn } from '@/components/layout';
 import { Button, Card, GetHelpButton, ListRow, Note, Text } from '@/components/ui';
 import { useLayout } from '@/hooks/useLayout';
@@ -135,6 +136,9 @@ export default function TodayScreen() {
             <GetHelpButton />
           </View>
 
+          {/* Flow 6: offline banner (only while offline). */}
+          <OfflineBanner />
+
           {split ? (
             // Desktop: check-in is the main column (about 60%), suggestions sit beside it.
             // Reading order stays the same as on phones: check-in first, then suggestions.
@@ -148,6 +152,9 @@ export default function TodayScreen() {
               {suggestions}
             </>
           )}
+
+          {/* Flow 6: "Last synced 12 min ago · 2 items waiting" when something is waiting. */}
+          <SyncFootnote />
         </ContentColumn>
       </ScrollView>
     </SafeAreaView>

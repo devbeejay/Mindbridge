@@ -18,7 +18,7 @@ const REMINDER_TIMES = ['20:00', '21:00', '07:00', '12:00', '18:00'];
  * Figma: Flow 2 / Notification permission (349:837), shown once after the
  * first check-in. The "denied" state (phone blocks notifications) is not in
  * Figma; it follows the same layout and points to system settings.
- * Choices are saved now; scheduling the reminders comes with Flow 6.
+ * Saved choices are scheduled on the device by ReminderSync (Flow 6).
  */
 export default function RemindersScreen() {
   const { reminderPrefs, saveReminderPrefs } = useCheckIns();
@@ -38,6 +38,7 @@ export default function RemindersScreen() {
 
   const save = (enabled: boolean) =>
     saveReminderPrefs({
+      ...reminderPrefs,
       promptedAt: new Date().toISOString(),
       dailyReminder: enabled,
       reminderTime: time,

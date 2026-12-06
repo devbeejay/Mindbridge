@@ -10,6 +10,8 @@ export const defaultReminderPrefs: ReminderPrefs = {
   dailyReminder: true,
   reminderTime: '20:00',
   streakNudge: true,
+  weeklyReflection: false,
+  quietHours: { enabled: true, start: '22:00', end: '07:00' },
 };
 
 /** Check-ins kept on the device as one JSON list (a year is about 365 small records). */
