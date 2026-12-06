@@ -126,6 +126,14 @@ export const colors = {
   helpBorder: '#F0D98A',
   helpText: '#3D2A00',
   helpIcon: '#7A5200',
+
+  // Flow 2 mood faces, best to worst (raw hex in designs except Great).
+  moodGreat: palette.brandWellness[50],
+  moodGood: '#D8F3E6',
+  moodOkay: '#FEF3C7',
+  moodLow: '#FDE4D2',
+  moodRough: '#FBD5D5',
+  tagWarningText: '#5A3D00', // amber tag text, e.g. "Heavy workload"
 } as const;
 
 export type ColorToken = keyof typeof colors;

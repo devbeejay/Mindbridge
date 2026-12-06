@@ -50,7 +50,8 @@ const initial: OnboardingState = {
   ageBand: null,
   guardianRequest: null,
   userType: null,
-  completed: false,
+  // Design previews of later flows start in the main app (set only in preview builds).
+  completed: process.env.EXPO_PUBLIC_PREVIEW_SKIP_ONBOARDING === '1',
 };
 
 const OnboardingContext = createContext<OnboardingContextValue | null>(null);

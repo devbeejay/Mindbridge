@@ -11,6 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { CheckInProvider } from '@/features/checkin/CheckInContext';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingContext';
 import { colors } from '@/theme';
 
@@ -34,16 +35,23 @@ export default function RootLayout() {
 
   return (
     <OnboardingProvider>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-        }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="onboarding" />
-        <Stack.Screen name="need-help" options={{ presentation: 'modal' }} />
-      </Stack>
+      <CheckInProvider>
+        <StatusBar style="dark" />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="onboarding" />
+          <Stack.Screen name="need-help" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="check-in/saved" />
+          <Stack.Screen name="check-in/rough-day" />
+          <Stack.Screen name="check-in/detail" />
+          <Stack.Screen name="check-in/detail-saved" />
+          <Stack.Screen name="check-in/reminders" />
+        </Stack>
+      </CheckInProvider>
     </OnboardingProvider>
   );
 }
