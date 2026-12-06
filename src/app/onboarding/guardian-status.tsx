@@ -9,7 +9,7 @@ import { useOnboarding } from '@/features/onboarding/OnboardingContext';
 import { useNow } from '@/features/onboarding/useNow';
 import { formatCountdown } from '@/features/onboarding/flow';
 import { maskEmail, maskPhone } from '@/services/auth';
-import { guardianConsentService, type GuardianRequestStatus } from '@/services/consent/guardianConsent';
+import { guardianConsentService, isMockGuardianConsent, type GuardianRequestStatus } from '@/services/consent/guardianConsent';
 import { colors, radius, space } from '@/theme';
 
 const POLL_MS = 15_000;
@@ -145,9 +145,9 @@ export default function GuardianStatusScreen() {
             variant="secondary"
             onPress={() => router.push('/onboarding/limited-access')}
           />
-          {__DEV__ && (
-            // Mock only (dev builds): move the request along without a backend.
-            <View style={styles.devRow} accessibilityLabel="Developer controls">
+          {isMockGuardianConsent && (
+            // Mock only: move the request along without a backend. Gone once a real service is wired in.
+            <View style={styles.devRow} accessibilityLabel="Preview controls">
               <Button label="Approve" variant="soft" fullWidth={false} style={styles.flex1} onPress={() => {
                 guardianConsentService.__mockSetStatus(request.id, 'approved');
                 refresh();

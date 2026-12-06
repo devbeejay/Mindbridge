@@ -100,3 +100,6 @@ export function createMockGuardianConsentService() {
 }
 
 export const guardianConsentService = createMockGuardianConsentService();
+
+/** True while the mock is wired in. Screens show preview controls only then. */
+export const isMockGuardianConsent = true;

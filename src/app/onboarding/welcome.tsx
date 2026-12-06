@@ -46,7 +46,9 @@ const slides: Slide[] = [
 ];
 
 export default function WelcomeScreen() {
-  const { width } = useWindowDimensions();
+  const { width: windowWidth } = useWindowDimensions();
+  // Page by the list's own width, which is narrower than the window on tablets and web.
+  const [width, setWidth] = useState(windowWidth);
   const listRef = useRef<FlatList<Slide>>(null);
   const [index, setIndex] = useState(0);
   const isLast = index === slides.length - 1;
@@ -69,6 +71,7 @@ export default function WelcomeScreen() {
       <FlatList
         ref={listRef}
         data={slides}
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
