@@ -1,8 +1,16 @@
+import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 
 import { BottomNav, bottomNavItems } from '@/components/navigation/BottomNav';
+import { useOnboarding } from '@/features/onboarding/OnboardingContext';
 
 export default function TabsLayout() {
+  const { completed, limitedAccess } = useOnboarding();
+  // Set-up answers live in memory for now, so every cold start runs onboarding
+  // until the storage slice saves them on the device.
+  // TODO: in limited access, lock Journal and Insights (Figma 443:1055).
+  if (!completed && !limitedAccess) return <Redirect href="/onboarding" />;
+
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
