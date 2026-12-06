@@ -3,8 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { FlowIcon } from '@/components/icons/FlowIcon';
-import { Card, HeroBadge, InlineError, ListRow, OnboardingLayout, ScreenTitle } from '@/components/onboarding';
-import { Button, Text } from '@/components/ui';
+import { OnboardingLayout, ScreenTitle } from '@/components/onboarding';
+import { Button, Card, HeroBadge, InlineError, ListRow, Text } from '@/components/ui';
 import { useOnboarding } from '@/features/onboarding/OnboardingContext';
 import { useNow } from '@/features/onboarding/useNow';
 import { formatCountdown } from '@/features/onboarding/flow';
@@ -169,7 +169,7 @@ export default function GuardianStatusScreen() {
         title="Request sent"
         subtitle={`We messaged ${maskContact(request.contact)}. As soon as they approve, you are in.`}
       />
-      <Card padded>
+      <Card padding={4} gap={4}>
         {steps.map((s) => (
           <View key={s.title} style={styles.step}>
             <View

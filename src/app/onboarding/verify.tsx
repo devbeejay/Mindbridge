@@ -1,14 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { InlineError, Note, OnboardingLayout, OtpInput, ScreenTitle, linkTextStyle } from '@/components/onboarding';
-import { Button, Text } from '@/components/ui';
+import { OnboardingLayout, ScreenTitle } from '@/components/onboarding';
+import { Button, InlineError, Note, OtpInput, Text } from '@/components/ui';
 import { useOnboarding } from '@/features/onboarding/OnboardingContext';
 import { useNow } from '@/features/onboarding/useNow';
 import { authErrorMessage, formatCountdown, isNetworkError, routeAfterAuth } from '@/features/onboarding/flow';
 import { AuthError, authService } from '@/services/auth';
-import { minTapTarget, space } from '@/theme';
+import { space } from '@/theme';
 
 /**
  * Figma: Flow 1 / Verify code (OTP) (346:903) and its error state
@@ -126,16 +126,13 @@ export default function VerifyScreen() {
                 Resend code in {formatCountdown(waitMs)}
               </Text>
             ) : (
-              <Pressable accessibilityRole="button" disabled={!canResend} onPress={resend} style={styles.link}>
-                <Text style={linkTextStyle}>Resend code</Text>
-              </Pressable>
+              <Button variant="text" label="Resend code" disabled={!canResend} onPress={resend} />
             )}
-            <Pressable
-              accessibilityRole="button"
-              style={styles.link}
-              onPress={() => router.replace({ pathname: '/onboarding/sign-in', params: { method: 'email' } })}>
-              <Text style={linkTextStyle}>Use email instead</Text>
-            </Pressable>
+            <Button
+              variant="text"
+              label="Use email instead"
+              onPress={() => router.replace({ pathname: '/onboarding/sign-in', params: { method: 'email' } })}
+            />
           </View>
           <Note icon="lock">Your number is only used to sign you in. We never share it.</Note>
         </>
@@ -147,5 +144,4 @@ export default function VerifyScreen() {
 const styles = StyleSheet.create({
   resend: { alignItems: 'center', gap: space.xxs },
   center: { textAlign: 'center' },
-  link: { minHeight: minTapTarget, justifyContent: 'center' },
 });

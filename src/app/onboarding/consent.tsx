@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Card, CardDivider, CheckboxBox, Note, OnboardingLayout, ScreenTitle, linkTextStyle } from '@/components/onboarding';
-import { Button, RowSwitch, spaceActivates, Text } from '@/components/ui';
+import { OnboardingLayout, ScreenTitle } from '@/components/onboarding';
+import { Button, Card, CardDivider, CheckboxIndicator, Note, SwitchIndicator, Text, Touchable } from '@/components/ui';
 import { useOnboarding, type ConsentPurpose } from '@/features/onboarding/OnboardingContext';
-import { colors, minTapTarget, space } from '@/theme';
+import { minTapTarget, space } from '@/theme';
 
 type Purpose = {
   key: ConsentPurpose;
@@ -67,42 +67,38 @@ export default function ConsentScreen() {
             }}
           />
           {/* Opens the in-app policy once it exists. */}
-          <Pressable accessibilityRole="link" style={styles.policyLink}>
-            <Text style={[linkTextStyle, styles.center]}>Read the full Privacy Policy</Text>
-          </Pressable>
+          <Button variant="text" accessibilityRole="link" label="Read the full Privacy Policy" style={styles.policyLink} />
         </>
       }>
       <ScreenTitle
         title="Your data, your call"
         subtitle="MindBridge follows the Nigeria Data Protection Act. Here is what we keep and why."
       />
-      <Card>
+      <Card padding={0}>
         {purposes.map((p, i) => (
           <View key={p.key}>
             {i > 0 && <CardDivider />}
-            <Pressable
+            <Touchable
               accessibilityRole={p.required ? 'checkbox' : 'switch'}
-              accessibilityState={{ checked: values[p.key] }}
-              aria-checked={values[p.key]}
               accessibilityLabel={`${p.title}. ${p.body}`}
+              state={{ checked: values[p.key] }}
               onPress={() => set(p.key, !values[p.key])}
-              {...spaceActivates(() => set(p.key, !values[p.key]))}
               style={styles.row}>
               <View style={styles.rowText}>
                 {/* Figma: 15px title and 12px detail; raised to the 16sp floor. */}
-                <Text variant="label1" weight="semiBold" style={{ color: colors.heading }}>
+                <Text variant="labelStrong" color="pine">
                   {p.title}
                 </Text>
-                <Text variant="body4" color="textMuted">
+                <Text variant="caption" color="inkMuted">
                   {p.body}
                 </Text>
               </View>
               {p.required ? (
-                <CheckboxBox checked={values[p.key]} />
+                <CheckboxIndicator checked={values[p.key]} />
               ) : (
-                <RowSwitch value={values[p.key]} onValueChange={(v) => set(p.key, v)} />
+                <SwitchIndicator value={values[p.key]} />
               )}
-            </Pressable>
+            </Touchable>
           </View>
         ))}
       </Card>
@@ -114,6 +110,5 @@ export default function ConsentScreen() {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.base, minHeight: minTapTarget },
   rowText: { flex: 1, gap: 3 },
-  policyLink: { minHeight: minTapTarget, justifyContent: 'center' },
-  center: { textAlign: 'center' },
+  policyLink: { alignSelf: 'center' },
 });

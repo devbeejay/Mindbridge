@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { FlowIcon, type FlowIconName } from '@/components/icons/FlowIcon';
-import { InlineError, LabelDivider, OnboardingLayout, ScreenTitle, Wordmark } from '@/components/onboarding';
-import { Button, Text } from '@/components/ui';
+import { OnboardingLayout, ScreenTitle, Wordmark } from '@/components/onboarding';
+import { Button, Divider, InlineError, Text } from '@/components/ui';
 import { useOnboarding } from '@/features/onboarding/OnboardingContext';
 import { authErrorMessage, isNetworkError, routeAfterAuth } from '@/features/onboarding/flow';
 import { authService, type AuthUser } from '@/services/auth';
@@ -91,7 +91,7 @@ export default function SignUpScreen() {
           </View>
           {error ? <InlineError message={error} /> : null}
 
-          <LabelDivider label="or stay private" />
+          <Divider label="or stay private" />
 
           <View style={styles.anon}>
             <Button

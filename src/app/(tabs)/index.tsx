@@ -1,19 +1,17 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MoodFace, MoodPicker, StreakBanner } from '@/components/checkin';
-import { FlowIcon } from '@/components/icons/FlowIcon';
 import { Columns, ContentColumn } from '@/components/layout';
-import { ListRow } from '@/components/onboarding';
-import { Button, GetHelpButton, Text } from '@/components/ui';
+import { Button, Card, GetHelpButton, ListRow, Note, Text } from '@/components/ui';
 import { useLayout } from '@/hooks/useLayout';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
 import { formatTime, greeting } from '@/features/checkin/dates';
 import { isRoughMood, moodById } from '@/features/checkin/moods';
 import type { MoodId } from '@/services/checkins';
-import { colors, fontFamily, radius, scaleHeading, space } from '@/theme';
+import { colors, fontFamily, scaleHeading, space } from '@/theme';
 
 /**
  * Today tab. Figma Flow 2: "Home · one-tap check-in" (375:835) before today's
@@ -59,31 +57,21 @@ export default function TodayScreen() {
             faceSize={faceSize}
           />
           {today && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Saved at ${formatTime(today.updatedAt)}. Add detail`}
-              onPress={() => router.push('/check-in/detail')}
-              style={({ pressed }) => [styles.toast, pressed && { opacity: 0.85 }]}>
-              <FlowIcon name="checkGreen" />
-              <Text variant="label2" weight="semiBold" color="primary" style={styles.flex1}>
-                Saved at {formatTime(today.updatedAt)}
-              </Text>
-              <Text variant="label2" weight="semiBold" color="primary">
-                Add detail
-              </Text>
-            </Pressable>
+            <Note icon="checkGreen" tone="success" actionLabel="Add detail" onPress={() => router.push('/check-in/detail')}>
+              {`Saved at ${formatTime(today.updatedAt)}`}
+            </Note>
           )}
         </>
       )}
 
       {ready && today && !changingMood && (
         <>
-          <View style={styles.card}>
+          <Card gap={3}>
             <View style={styles.cardHead}>
               <MoodFace mood={today.mood} size={48} />
               <View style={styles.flex1}>
                 <Text weight="semiBold">Checked in today</Text>
-                <Text variant="body3" color="textMuted">
+                <Text variant="caption" color="inkMuted">
                   {moodById[today.mood].label} at {formatTime(today.updatedAt)}
                 </Text>
               </View>
@@ -104,7 +92,7 @@ export default function TodayScreen() {
                 style={!layout.compact && styles.flex1}
               />
             </View>
-          </View>
+          </Card>
           {streak > 0 && <StreakBanner days={streak} />}
         </>
       )}
@@ -177,22 +165,6 @@ const styles = StyleSheet.create({
   main: { flex: 3, minWidth: 0 },
   aside: { flex: 2, minWidth: 0 },
   flex1: { flex: 1 },
-  toast: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 14,
-    minHeight: 48,
-    borderRadius: radius['2xl'],
-    backgroundColor: colors.primarySoft,
-  },
-  card: {
-    gap: space.sm,
-    padding: space.base,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   actions: { flexDirection: 'row', gap: 10 },
   actionsStacked: { flexDirection: 'column' },

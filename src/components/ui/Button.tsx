@@ -1,116 +1,174 @@
-import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, fontFamily, radius, space, typeScale } from '@/theme';
+import { useTheme, type Theme } from '@/theme';
 
+import { renderIcon, Touchable, useDelayedFlag, type IconSlot, type TouchableProps } from './primitives';
 import { Text } from './Text';
 
-/** Variants from Figma "Components · Button and Bottom nav" (node 377:834). */
+/**
+ * Variants from Figma "Components" (377:834), Flow 1 sign-up, and the design
+ * system's button table. One job each; never two primary buttons on a screen.
+ */
 export type ButtonVariant =
+  /** The one main action per screen. */
   | 'primary'
+  /** The alternative next to a primary ("Done for now"). */
   | 'secondary'
+  /** Low-emphasis actions inside cards ("Change contact"). */
   | 'soft'
-  | 'danger'
-  | 'dangerOutline'
-  /** Flow 1 sign-up: "Continue with Apple". */
-  | 'dark'
-  /** Flow 1 sign-up: "Continue with Email" (neutral border). */
-  | 'outline'
-  /** Flow 1 sign-in: Google / Apple (dark border). */
+  /** Sign-in options ("Continue with email"). */
+  | 'neutral'
+  /** Sign-in: Google / Apple with a dark edge. */
   | 'outlineStrong'
-  /** Flow 1 sign-up: "Stay anonymous" (dashed, soft tint). */
-  | 'dashed';
+  /** "Continue with Apple". */
+  | 'dark'
+  /** "Stay anonymous": dashed edge on a light tint. */
+  | 'dashed'
+  /** "Call emergency services (112)" only. */
+  | 'danger'
+  /** Destructive actions ("Delete my account"). */
+  | 'dangerOutline'
+  /** Tertiary links ("Wrong mood? Change it"). Underlined, no fill. */
+  | 'text'
+  /** @deprecated Use "neutral". */
+  | 'outline';
 
-type VariantStyle = { background: string; border?: string; borderWidth?: number; dashed?: boolean; text: string };
+export type ButtonSize = 'md' | 'lg';
 
-const variants: Record<ButtonVariant, VariantStyle> = {
-  primary: { background: colors.primary, text: colors.textOnPrimary },
-  secondary: { background: colors.background, border: colors.primary, text: colors.primary },
-  soft: { background: colors.primarySoft, text: colors.primary },
-  danger: { background: colors.danger, text: colors.textOnPrimary },
-  dangerOutline: { background: colors.background, border: colors.danger, text: colors.danger },
-  dark: { background: colors.appleButton, text: colors.textOnPrimary },
-  outline: { background: colors.background, border: colors.border, borderWidth: 1, text: colors.heading },
-  outlineStrong: { background: colors.background, border: colors.heading, borderWidth: 1, text: colors.heading },
-  dashed: {
-    background: 'rgba(191,254,226,0.2)', // brandWellness 50 at 20%, as in Figma
-    border: colors.primary,
-    borderWidth: 1,
-    dashed: true,
-    text: colors.heading,
-  },
-};
-
-export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
+export type ButtonProps = Omit<TouchableProps, 'children' | 'style' | 'state'> & {
   label: string;
   variant?: ButtonVariant;
+  /** md = 48 (default), lg = 56 for the single action at the bottom of a full-screen step. */
+  size?: ButtonSize;
+  /** Busy: disables the button and, after 400ms, swaps the label for a spinner and `loadingLabel`. */
   loading?: boolean;
-  /** Stretch to the parent width (default). Figma shows buttons at full content width. */
+  /** Short text shown with the spinner, e.g. "Saving…". Defaults to the label. */
+  loadingLabel?: string;
+  /** Stretch to the parent width. Default true, except for "text" buttons. */
   fullWidth?: boolean;
-  /** Icon shown before the label (Figma: 20px, 8px gap). */
-  icon?: ReactNode;
+  /** Icon before the label (20dp, 8dp gap). */
+  icon?: IconSlot;
+  /** Icon after the label. */
+  iconRight?: IconSlot;
   style?: StyleProp<ViewStyle>;
 };
 
+type VariantStyle = {
+  bg: string;
+  pressedBg?: string;
+  border?: string;
+  borderWidth?: number;
+  dashed?: boolean;
+  text: string;
+};
+
+/** Variant colours from the active theme. Exported for tests and the gallery. */
+export function buttonVariantStyle(variant: ButtonVariant, t: Theme): VariantStyle {
+  const c = t.colors;
+  switch (variant) {
+    case 'primary':
+      return { bg: c.green700, pressedBg: c.pine800, text: c.onPrimary };
+    case 'secondary':
+      return { bg: c.surface, border: c.green700, borderWidth: t.sizes.strokeStrong, text: c.green700 };
+    case 'soft':
+      return { bg: c.greenSoft, text: c.green700 };
+    case 'neutral':
+    case 'outline':
+      return { bg: c.surface, border: c.borderStrong, borderWidth: t.sizes.hairline, text: c.ink };
+    case 'outlineStrong':
+      return { bg: c.surface, border: c.pine, borderWidth: t.sizes.hairline, text: c.pine };
+    case 'dark':
+      return { bg: c.ink, pressedBg: c.pine800, text: c.onPrimary };
+    case 'dashed':
+      return { bg: c.greenSoft, border: c.green700, borderWidth: t.sizes.hairline, dashed: true, text: c.pine };
+    case 'danger':
+      return { bg: c.danger, text: c.onPrimary };
+    case 'dangerOutline':
+      return { bg: c.surface, border: c.danger, borderWidth: t.sizes.strokeStrong, text: c.danger };
+    case 'text':
+      return { bg: 'transparent', text: c.green700 };
+  }
+}
+
+/**
+ * Pill button. States: default, pressed (primary darkens to pine-800, others
+ * get the ink overlay), focused (ring), disabled (disabled-bg + ink-muted, no
+ * opacity), loading (spinner + text after 400ms, same size).
+ */
 export function Button({
   label,
   variant = 'primary',
+  size = 'md',
   loading = false,
+  loadingLabel,
   disabled,
-  fullWidth = true,
+  fullWidth,
   icon,
+  iconRight,
   style,
+  accessibilityLabel,
   ...rest
 }: ButtonProps) {
-  const v = variants[variant];
-  const isDisabled = disabled || loading;
+  const t = useTheme();
+  const v = buttonVariantStyle(variant, t);
+  const isText = variant === 'text';
+  const isDisabled = !!disabled || loading;
+  const showSpinner = useDelayedFlag(loading, t.motion.spinnerDelay);
+  const stretch = fullWidth ?? !isText;
+  const textColor = isDisabled ? t.colors.inkMuted : v.text;
+
   return (
-    <Pressable
+    <Touchable
       accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled: !!isDisabled, busy: loading }}
+      accessibilityLabel={accessibilityLabel ?? label}
+      state={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
+      radius={t.radii.full}
+      pressedOverlay={!v.pressedBg && !isText}
       style={({ pressed }) => [
         styles.base,
         {
-          backgroundColor: v.background,
-          borderColor: v.border ?? 'transparent',
-          borderWidth: v.border ? (v.borderWidth ?? 1.5) : 0,
-          borderStyle: v.dashed ? 'dashed' : 'solid',
-          alignSelf: fullWidth ? 'stretch' : 'flex-start',
-          opacity: isDisabled ? 0.5 : pressed ? 0.85 : 1,
+          minHeight: size === 'lg' ? t.sizes.controlHeightLg : t.sizes.controlHeight,
+          paddingHorizontal: isText ? t.spacing[2] : t.spacing[5],
+          gap: t.spacing[2],
+          borderRadius: t.radii.full,
+          alignSelf: stretch ? 'stretch' : 'flex-start',
         },
+        isDisabled && !isText
+          ? { backgroundColor: t.colors.disabledBg }
+          : {
+              backgroundColor: pressed && v.pressedBg ? v.pressedBg : v.bg,
+              borderColor: v.border,
+              borderWidth: v.border ? v.borderWidth : 0,
+              borderStyle: v.dashed ? 'dashed' : 'solid',
+            },
         style,
       ]}
       {...rest}>
-      {loading ? (
-        <ActivityIndicator color={v.text} />
-      ) : (
+      {showSpinner ? (
         <>
-          {icon}
-          <Text
-          numberOfLines={1}
-          style={[styles.label, { color: v.text }]}>
-          {label}
+          <ActivityIndicator color={textColor} accessibilityElementsHidden />
+          <Text variant="label" numberOfLines={1} style={{ color: textColor }}>
+            {loadingLabel ?? label}
           </Text>
         </>
+      ) : (
+        <>
+          {icon ? <View aria-hidden>{renderIcon(icon, textColor, t.sizes.iconSm)}</View> : null}
+          <Text
+            variant="label"
+            numberOfLines={isText ? undefined : 1}
+            style={[{ color: textColor }, isText && styles.underline]}>
+            {label}
+          </Text>
+          {iconRight ? <View aria-hidden>{renderIcon(iconRight, textColor, t.sizes.iconSm)}</View> : null}
+        </>
       )}
-    </Pressable>
+    </Touchable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
-    minHeight: 48,
-    paddingHorizontal: space.md,
-    borderRadius: radius.full,
-    flexDirection: 'row',
-    gap: space.xs,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  label: {
-    ...typeScale.label1,
-    fontFamily: fontFamily.medium,
-  },
+  base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  underline: { textDecorationLine: 'underline' },
 });

@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ChoiceCard, Note, OnboardingLayout, ScreenTitle } from '@/components/onboarding';
-import { Button } from '@/components/ui';
+import { OnboardingLayout, ScreenTitle } from '@/components/onboarding';
+import { Button, ChoiceCard, Note } from '@/components/ui';
 import { useOnboarding, type AgeBand } from '@/features/onboarding/OnboardingContext';
 import { space } from '@/theme';
 

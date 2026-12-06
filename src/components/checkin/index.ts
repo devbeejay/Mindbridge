@@ -1,3 +1,4 @@
 export { MoodFace } from './MoodFace';
 export { MoodPicker } from './MoodPicker';
-export { CheckInLayout, Chip, ChipRow, HeroTitle, heroTitleStyle, RoundBack, StreakBanner, StreakPill, Tag, TextLink } from './parts';
+export type { MoodPickerProps } from './MoodPicker';
+export { CheckInLayout, HeroTitle, heroTitleStyle, StreakBanner, StreakPill, streakLine } from './parts';

@@ -1,19 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { FlowIcon } from '@/components/icons/FlowIcon';
-import {
-  InlineError,
-  LabelDivider,
-  OnboardingLayout,
-  ScreenTitle,
-  SegmentedControl,
-  TextField,
-  Wordmark,
-  linkTextStyle,
-} from '@/components/onboarding';
-import { Button, Text } from '@/components/ui';
+import { OnboardingLayout, ScreenTitle, Wordmark } from '@/components/onboarding';
+import { Button, Divider, InlineError, SegmentedControl, Text, TextField } from '@/components/ui';
 import { useOnboarding } from '@/features/onboarding/OnboardingContext';
 import { authErrorMessage, isNetworkError, routeAfterAuth } from '@/features/onboarding/flow';
 import { authService } from '@/services/auth';
@@ -107,17 +98,15 @@ export default function SignInScreen() {
           <Text variant="label2" color="textMuted">
             {creating ? 'Already have an account?' : 'New to MindBridge?'}
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={12}
-            style={{ minHeight: minTapTarget, justifyContent: 'center' }}
+          <Button
+            variant="text"
+            label={creating ? 'Sign in' : 'Create account'}
             onPress={() => {
               setError('');
               if (creating) setMode('signin');
               else router.replace('/onboarding/sign-up');
-            }}>
-            <Text style={linkTextStyle}>{creating ? 'Sign in' : 'Create account'}</Text>
-          </Pressable>
+            }}
+          />
         </View>
       }>
       <Wordmark />
@@ -173,12 +162,12 @@ export default function SignInScreen() {
             onSubmitEditing={canSubmit ? submit : undefined}
           />
           {!creating && (
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              variant="text"
+              label="Forgot password?"
               style={styles.forgot}
-              onPress={() => router.push({ pathname: '/onboarding/forgot-password', params: { email } })}>
-              <Text style={linkTextStyle}>Forgot password?</Text>
-            </Pressable>
+              onPress={() => router.push({ pathname: '/onboarding/forgot-password', params: { email } })}
+            />
           )}
         </View>
       )}
@@ -187,7 +176,7 @@ export default function SignInScreen() {
 
       <Button label={submitLabel} loading={busy === 'submit'} disabled={!canSubmit || !!busy} onPress={submit} />
 
-      <LabelDivider label="or continue with" />
+      <Divider label="or continue with" />
 
       <View style={styles.social}>
         <Button

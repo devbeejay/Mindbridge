@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { FlowIconName } from '@/components/icons/FlowIcon';
-import { ChoiceCard, OnboardingLayout, ScreenTitle, SkipButton } from '@/components/onboarding';
-import { Button } from '@/components/ui';
+import { OnboardingLayout, ScreenTitle, SkipButton } from '@/components/onboarding';
+import { Button, ChoiceCard } from '@/components/ui';
 import { useOnboarding, type UserType } from '@/features/onboarding/OnboardingContext';
 import { colors, radius, space } from '@/theme';
 

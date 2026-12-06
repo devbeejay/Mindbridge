@@ -1,8 +1,8 @@
 import { View } from 'react-native';
 
 import { FlowIcon, type FlowIconName } from '@/components/icons/FlowIcon';
-import { moodById } from '@/features/checkin/moods';
 import type { MoodId } from '@/services/checkins';
+import { useTheme, type ColorName } from '@/theme';
 
 const faceIcon: Record<MoodId, FlowIconName> = {
   great: 'faceGreat',
@@ -12,25 +12,43 @@ const faceIcon: Record<MoodId, FlowIconName> = {
   rough: 'faceRough',
 };
 
+const moodColor: Record<MoodId, ColorName> = {
+  great: 'moodGreat',
+  good: 'moodGood',
+  okay: 'moodOkay',
+  low: 'moodLow',
+  rough: 'moodRough',
+};
+
 /**
- * Round mood face. Figma sizes: 52 on Home, 96 on Saved and Rough day, 72 on
- * Detail saved, 48 on Home after check-in. The face is 58% of the circle.
+ * Round mood face, drawn in ink on its mood colour. Figma sizes: 52 on Home,
+ * 96 on Saved and Rough day, 72 on Detail saved, 48 after check-in.
+ * Selected (design system "Mood picker"): a 2dp green-700 ring with a 2dp gap.
+ * The ring space is always reserved, so selecting never shifts the row.
  */
 export function MoodFace({ mood, size = 52, selected = false }: { mood: MoodId; size?: number; selected?: boolean }) {
+  const t = useTheme();
+  const ring = t.sizes.focusRing * 2; // ring + gap
   return (
     <View
       aria-hidden
       style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: moodById[mood].color,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderWidth: selected ? 3 : 0,
-        borderColor: '#0C5941',
+        padding: selected ? t.sizes.focusRing : ring,
+        borderRadius: size,
+        borderWidth: selected ? t.sizes.focusRing : 0,
+        borderColor: t.colors.green700,
       }}>
-      <FlowIcon name={faceIcon[mood]} size={Math.round(size * 0.58)} />
+      <View
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: t.colors[moodColor[mood]],
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+        <FlowIcon name={faceIcon[mood]} size={Math.round(size * 0.58)} color={t.colors.ink} />
+      </View>
     </View>
   );
 }

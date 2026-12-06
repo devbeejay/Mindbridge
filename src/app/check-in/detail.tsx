@@ -2,8 +2,8 @@ import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 
-import { CheckInLayout, Chip, ChipRow, RoundBack } from '@/components/checkin';
-import { Button, Text } from '@/components/ui';
+import { CheckInLayout } from '@/components/checkin';
+import { Button, Chip, IconButton, SelectGroup, Text } from '@/components/ui';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
 import { energyOptions, sleepOptions, topicOptions, workloadOptions } from '@/features/checkin/moods';
 import { goHome } from '@/features/checkin/navigation';
@@ -38,7 +38,7 @@ export default function AddDetailScreen() {
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <CheckInLayout top={space.xs}>
         <View style={styles.header}>
-          <RoundBack onPress={() => (router.canGoBack() ? router.back() : goHome())} />
+          <IconButton icon="back" accessibilityLabel="Go back" onPress={() => (router.canGoBack() ? router.back() : goHome())} />
           <Text accessibilityRole="header" style={styles.title}>
             Add detail
           </Text>
@@ -48,21 +48,21 @@ export default function AddDetailScreen() {
         </Text>
 
         <Text weight="semiBold">Energy</Text>
-        <ChipRow label="Energy">
+        <SelectGroup layout="wrap" label="Energy">
           {energyOptions.map((o) => (
             <Chip key={o.value} label={o.label} selected={detail.energy === o.value} onPress={() => set({ energy: toggle(detail.energy, o.value) })} />
           ))}
-        </ChipRow>
+        </SelectGroup>
 
         <Text weight="semiBold">Sleep last night</Text>
-        <ChipRow label="Sleep last night">
+        <SelectGroup layout="wrap" label="Sleep last night">
           {sleepOptions.map((o) => (
             <Chip key={o.value} label={o.label} selected={detail.sleep === o.value} onPress={() => set({ sleep: toggle(detail.sleep, o.value) })} />
           ))}
-        </ChipRow>
+        </SelectGroup>
 
         <Text weight="semiBold">Workload today</Text>
-        <ChipRow label="Workload today">
+        <SelectGroup layout="wrap" label="Workload today">
           {workloadOptions.map((o) => (
             <Chip
               key={o.value}
@@ -71,7 +71,7 @@ export default function AddDetailScreen() {
               onPress={() => set({ workload: toggle(detail.workload, o.value) })}
             />
           ))}
-        </ChipRow>
+        </SelectGroup>
 
         <Text weight="semiBold" nativeID="note-label">
           Anything on your mind?

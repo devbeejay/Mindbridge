@@ -1,9 +1,8 @@
 import { Redirect } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { CheckInLayout, HeroTitle, MoodFace, Tag } from '@/components/checkin';
-import { ListRow } from '@/components/onboarding';
-import { Button, Text } from '@/components/ui';
+import { CheckInLayout, HeroTitle, MoodFace } from '@/components/checkin';
+import { Button, Card, ListRow, Tag, Text } from '@/components/ui';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
 import { energyOptions, moodById, PATTERN_MIN_CHECKINS, sleepOptions, workloadOptions } from '@/features/checkin/moods';
 import { finishCheckIn, goHomeThen } from '@/features/checkin/navigation';
@@ -36,7 +35,7 @@ export default function DetailSavedScreen() {
         </View>
       </View>
 
-      <View style={styles.card}>
+      <Card gap={3}>
         <Text variant="label2" weight="semiBold" color="textMuted">
           Today
         </Text>
@@ -45,10 +44,10 @@ export default function DetailSavedScreen() {
             <Tag key={t.label} label={t.label} tone={t.tone} />
           ))}
         </View>
-      </View>
+      </Card>
 
       {remaining > 0 && (
-        <View style={styles.pattern}>
+        <Card variant="sunken" gap={1} style={styles.pattern}>
           <Text variant="label2" weight="semiBold" color="primary">
             Too early to tell
           </Text>
@@ -56,7 +55,7 @@ export default function DetailSavedScreen() {
             We need about {PATTERN_MIN_CHECKINS} check-ins before we can say what affects your mood. For now, just notice how{' '}
             {d.workload === 'heavy' ? 'heavy days' : 'your days'} feel.
           </Text>
-        </View>
+        </Card>
       )}
 
       <ListRow icon="wind" title="Take a 2-minute break" subtitle="Breathing, any time today" onPress={() => goHomeThen('/breathe')} />
@@ -67,8 +66,7 @@ export default function DetailSavedScreen() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: 10, paddingVertical: space.xs },
-  card: { gap: space.sm, padding: space.base, borderRadius: 20, borderWidth: 1, borderColor: colors.border },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  pattern: { gap: 6, padding: space.base, borderRadius: 20, backgroundColor: colors.primarySoft },
+  pattern: { backgroundColor: colors.primarySoft, borderColor: colors.primarySoft },
   patternBody: { lineHeight: 22 },
 });

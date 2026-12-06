@@ -1,3 +1,5 @@
+import { lightColors, type ColorName } from './tokens';
+
 /**
  * Colour tokens pulled from the MindBridge Figma file
  * (file miBxWiVZEEcjTanMfYstzd, variable collection "Tailwind").
@@ -88,52 +90,59 @@ export const palette = {
   },
 } as const;
 
-export const colors = {
+/**
+ * Legacy semantic names, kept so existing screens keep working. Each one now
+ * points at a Steady Ground token (src/theme/tokens.ts), which applies the
+ * design system's contrast fixes. `<Text color="textMuted">` resolves through
+ * this map against the active theme, so it follows high contrast too.
+ * New code should use the token names (`useTheme().colors.inkMuted`).
+ */
+export const legacyColorMap = {
   // Brand
-  primary: palette.brandWellness[700],
-  primaryDark: palette.brandWellness[900],
-  primarySoft: '#EDF6F1', // raw hex in designs (Button/soft, selected rows)
-  primaryTint: palette.brandWellness[50], // active tab pill
-
-  primaryOnDark: '#147354', // raw hex in designs: icon circle on a selected card
-  primaryTintText: palette.brandWellness[50], // secondary text on a selected (dark green) card
-  heading: palette.brandWellness[900], // titles and strong text in Flow 1
+  primary: 'green700',
+  primaryDark: 'pine',
+  primarySoft: 'greenSoft',
+  primaryTint: 'mint', // active tab pill
+  primaryOnDark: 'green600', // icon disc on a selected card (was raw #147354)
+  primaryTintText: 'mint', // secondary text on a selected (dark green) card
+  heading: 'pine', // titles and strong text in Flow 1
 
   // Surfaces
-  background: palette.surface[50],
-  surfaceMuted: palette.surface[100], // segmented control, info note, locked rows
-  tileMuted: '#ECECEC', // raw hex in designs: icon tile on a locked row
-  appleButton: '#0B1F22', // raw hex in designs: Continue with Apple
-
-  backgroundAlt: '#F8FAFB', // raw hex in designs
-  border: palette.surface[200],
+  background: 'surface',
+  surfaceMuted: 'surfaceSunken', // was #F8F8F8, merged into surface-sunken
+  tileMuted: 'disabledBg', // was #ECECEC
+  appleButton: 'ink', // same value as ink
+  backgroundAlt: 'surfaceSunken',
+  border: 'border',
 
   // Text
-  text: '#0B1F22', // raw hex in designs: main ink colour
-  textMuted: '#5F6B72', // raw hex in designs: secondary text, inactive tabs
-  textOnPrimary: '#FFFFFF',
-  textNavActive: palette.brandWellness[900],
-  textSubtle: palette.surface[600], // divider labels
-  placeholder: palette.surface[500],
-  inputBorderStrong: palette.surface[500],
+  text: 'ink',
+  textMuted: 'inkMuted',
+  textOnPrimary: 'onPrimary',
+  textNavActive: 'pine',
+  textSubtle: 'inkMuted', // was #747474
+  placeholder: 'inkMuted', // was #919191 (3.15:1, failed AA)
+  inputBorderStrong: 'borderStrong', // was #919191
 
-  // Danger (destructive buttons, emergency call). Raw hex in designs.
-  danger: '#B42318',
-  dangerSoft: palette.statusCrisis[50],
+  danger: 'danger',
+  dangerSoft: 'dangerSoft',
 
-  // Get help pill (raw hex in designs)
-  helpBackground: '#FEF3C7',
-  helpBorder: '#F0D98A',
-  helpText: '#3D2A00',
-  helpIcon: '#7A5200',
+  helpBackground: 'helpBg',
+  helpBorder: 'helpBorder',
+  helpText: 'helpInk',
+  helpIcon: 'helpIcon',
 
-  // Flow 2 mood faces, best to worst (raw hex in designs except Great).
-  moodGreat: palette.brandWellness[50],
-  moodGood: '#D8F3E6',
-  moodOkay: '#FEF3C7',
-  moodLow: '#FDE4D2',
-  moodRough: '#FBD5D5',
-  tagWarningText: '#5A3D00', // amber tag text, e.g. "Heavy workload"
-} as const;
+  moodGreat: 'moodGreat',
+  moodGood: 'moodGood',
+  moodOkay: 'moodOkay',
+  moodLow: 'moodLow',
+  moodRough: 'moodRough',
+  tagWarningText: 'warningInk',
+} as const satisfies Record<string, ColorName>;
 
-export type ColorToken = keyof typeof colors;
+export type ColorToken = keyof typeof legacyColorMap;
+
+/** Light-theme values under the legacy names, for static StyleSheets. */
+export const colors = Object.fromEntries(
+  Object.entries(legacyColorMap).map(([k, v]) => [k, lightColors[v]]),
+) as { readonly [K in ColorToken]: string };
