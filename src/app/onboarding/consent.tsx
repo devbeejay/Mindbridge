@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Card, CardDivider, CheckboxBox, Note, OnboardingLayout, ScreenTitle, linkTextStyle } from '@/components/onboarding';
-import { Button, Text } from '@/components/ui';
+import { Button, RowSwitch, spaceActivates, Text } from '@/components/ui';
 import { useOnboarding, type ConsentPurpose } from '@/features/onboarding/OnboardingContext';
 import { colors, minTapTarget, space } from '@/theme';
 
@@ -83,8 +83,10 @@ export default function ConsentScreen() {
             <Pressable
               accessibilityRole={p.required ? 'checkbox' : 'switch'}
               accessibilityState={{ checked: values[p.key] }}
+              aria-checked={values[p.key]}
               accessibilityLabel={`${p.title}. ${p.body}`}
               onPress={() => set(p.key, !values[p.key])}
+              {...spaceActivates(() => set(p.key, !values[p.key]))}
               style={styles.row}>
               <View style={styles.rowText}>
                 {/* Figma: 15px title and 12px detail; raised to the 16sp floor. */}
@@ -98,14 +100,7 @@ export default function ConsentScreen() {
               {p.required ? (
                 <CheckboxBox checked={values[p.key]} />
               ) : (
-                <Switch
-                  value={values[p.key]}
-                  onValueChange={(v) => set(p.key, v)}
-                  trackColor={{ true: colors.primary, false: colors.border }}
-                  thumbColor={colors.background}
-                  ios_backgroundColor={colors.border}
-                  aria-hidden
-                />
+                <RowSwitch value={values[p.key]} onValueChange={(v) => set(p.key, v)} />
               )}
             </Pressable>
           </View>

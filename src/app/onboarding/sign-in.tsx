@@ -110,6 +110,7 @@ export default function SignInScreen() {
           <Pressable
             accessibilityRole="button"
             hitSlop={12}
+            style={{ minHeight: minTapTarget, justifyContent: 'center' }}
             onPress={() => {
               setError('');
               if (creating) setMode('signin');

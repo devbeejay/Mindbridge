@@ -1,7 +1,7 @@
 import { Redirect } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { CheckInLayout, heroTitleStyle, MoodFace, Tag } from '@/components/checkin';
+import { CheckInLayout, HeroTitle, MoodFace, Tag } from '@/components/checkin';
 import { ListRow } from '@/components/onboarding';
 import { Button, Text } from '@/components/ui';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
@@ -32,7 +32,7 @@ export default function DetailSavedScreen() {
       <View style={styles.hero}>
         <MoodFace mood={today.mood} size={72} />
         <View ref={headingRef} accessible accessibilityRole="header">
-          <Text style={heroTitleStyle}>Detail saved</Text>
+          <HeroTitle>Detail saved</HeroTitle>
         </View>
       </View>
 

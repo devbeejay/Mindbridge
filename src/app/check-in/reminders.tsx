@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AppState, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, View } from 'react-native';
 
 import { FlowIcon } from '@/components/icons/FlowIcon';
 import { Card, CardDivider, Note, OnboardingLayout } from '@/components/onboarding';
-import { Button, Text } from '@/components/ui';
+import { Button, RowSwitch, spaceActivates, Text } from '@/components/ui';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
 import { formatClock } from '@/features/checkin/dates';
 import { goHome } from '@/features/checkin/navigation';
@@ -136,8 +136,10 @@ export default function RemindersScreen() {
             <Pressable
               accessibilityRole="switch"
               accessibilityState={{ checked: streakNudge }}
+              aria-checked={streakNudge}
               accessibilityLabel="Streak nudge. Only if you are about to miss a day"
               onPress={() => setStreakNudge((v) => !v)}
+              {...spaceActivates(() => setStreakNudge((v) => !v))}
               style={styles.row}>
               <View style={styles.flex1}>
                 <Text weight="semiBold" style={styles.rowTitle}>
@@ -147,14 +149,7 @@ export default function RemindersScreen() {
                   Only if you are about to miss a day
                 </Text>
               </View>
-              <Switch
-                value={streakNudge}
-                onValueChange={setStreakNudge}
-                trackColor={{ true: colors.primary, false: colors.border }}
-                thumbColor={colors.background}
-                ios_backgroundColor={colors.border}
-                aria-hidden
-              />
+              <RowSwitch value={streakNudge} onValueChange={setStreakNudge} />
             </Pressable>
           </Card>
           <Note icon="info">You can change or turn these off any time in Profile.</Note>

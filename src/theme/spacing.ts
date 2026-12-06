@@ -44,5 +44,8 @@ export const radius = {
   full: 999,
 } as const;
 
-/** Accessibility floor from the Figma handoff notes: tap targets at least 44 x 44. */
-export const minTapTarget = 44;
+/**
+ * Tap targets at least 48 x 48 (docs/design-system.md, Android guidance).
+ * Figma's handoff notes asked for 44; 48 is the stricter of the two.
+ */
+export const minTapTarget = 48;

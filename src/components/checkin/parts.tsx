@@ -3,15 +3,22 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FlowIcon } from '@/components/icons/FlowIcon';
-import { Text } from '@/components/ui';
-import { colors, fontFamily, minTapTarget, radius, space } from '@/theme';
+import { ContentColumn } from '@/components/layout';
+import { spaceActivates, Text } from '@/components/ui';
+import { useLayout } from '@/hooks/useLayout';
+import { colors, fontFamily, minTapTarget, radius, scaleHeading, space } from '@/theme';
 
-/** Frame for the full-screen check-in steps: safe area, 20px sides, scrolling body. */
+/**
+ * Frame for the full-screen check-in steps: safe area, scrolling body, and one
+ * centred reading column (fluid on phones, at most 560 of content on bigger screens).
+ */
 export function CheckInLayout({ children, top = 56, gap = 14 }: { children: ReactNode; top?: number; gap?: number }) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
-      <ScrollView contentContainerStyle={[styles.body, { paddingTop: top, gap }]} keyboardShouldPersistTaps="handled">
-        {children}
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <ContentColumn grow style={[styles.body, { paddingTop: top, gap }]}>
+          {children}
+        </ContentColumn>
       </ScrollView>
     </SafeAreaView>
   );
@@ -25,6 +32,13 @@ export const heroTitleStyle = {
   color: colors.text,
   textAlign: 'center' as const,
 };
+
+/** The big centred title, a little larger on tablets and desktops. */
+export function HeroTitle({ children }: { children: ReactNode }) {
+  const layout = useLayout();
+  const size = scaleHeading(heroTitleStyle.fontSize, layout);
+  return <Text style={[heroTitleStyle, { fontSize: size, lineHeight: Math.round(size * 1.3) }]}>{children}</Text>;
+}
 
 /** Green pill with a flame: "5-day streak". */
 export function StreakPill({ days }: { days: number }) {
@@ -68,14 +82,17 @@ export function Chip({
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={role === 'radio' ? { selected, checked: selected } : { checked: selected }}
+      aria-checked={selected}
       onPress={onPress}
+      {...spaceActivates(onPress)}
       style={({ pressed }) => [
         styles.chip,
         selected ? styles.chipOn : styles.chipOff,
         pressed && !selected && { backgroundColor: colors.primarySoft },
       ]}>
       {/* Figma: 15px; raised to the 16sp floor. */}
-      <Text weight="medium" numberOfLines={1} style={{ color: selected ? colors.textOnPrimary : colors.text }}>
+      {/* Wraps rather than clipping if a label is too long for its chip (large text, translations). */}
+      <Text weight="medium" style={{ color: selected ? colors.textOnPrimary : colors.text, textAlign: 'center' }}>
         {label}
       </Text>
     </Pressable>
@@ -133,7 +150,8 @@ export function RoundBack({ onPress }: { onPress: () => void }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  body: { flexGrow: 1, paddingHorizontal: space.md, paddingBottom: space.lg },
+  scroll: { flexGrow: 1 },
+  body: { paddingBottom: space.lg },
   flex1: { flex: 1 },
   streakPill: {
     flexDirection: 'row',
@@ -152,9 +170,12 @@ const styles = StyleSheet.create({
     borderRadius: radius['2xl'],
     backgroundColor: colors.primarySoft,
   },
-  chipRow: { flexDirection: 'row', gap: space.xs },
+  // Chips share the row equally and wrap to a new line once each would fall under 88 wide.
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   chip: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: 0,
+    minWidth: 88,
     minHeight: minTapTarget,
     paddingHorizontal: space.xs,
     borderRadius: radius.full,
