@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 
 import { WebGlobalStyles } from '@/components/layout/WebGlobalStyles';
 import { CheckInProvider } from '@/features/checkin/CheckInContext';
+import { JournalProvider } from '@/features/journal/JournalContext';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingContext';
 import { deviceStore } from '@/services/storage/keyValueStore';
 import { colors, ThemeProvider } from '@/theme';
@@ -39,6 +40,7 @@ export default function RootLayout() {
     <ThemeProvider store={deviceStore}>
       <OnboardingProvider>
         <CheckInProvider>
+          <JournalProvider>
           <WebGlobalStyles />
           <StatusBar style="dark" />
           <Stack
@@ -54,8 +56,12 @@ export default function RootLayout() {
             <Stack.Screen name="check-in/detail" />
             <Stack.Screen name="check-in/detail-saved" />
             <Stack.Screen name="check-in/reminders" />
-          <Stack.Screen name="gallery" />
+            <Stack.Screen name="journal/entry" />
+            <Stack.Screen name="journal/check-in" />
+            <Stack.Screen name="journal/reflection" />
+            <Stack.Screen name="gallery" />
           </Stack>
+          </JournalProvider>
         </CheckInProvider>
       </OnboardingProvider>
     </ThemeProvider>
