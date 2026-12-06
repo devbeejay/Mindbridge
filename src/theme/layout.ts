@@ -2,10 +2,10 @@
  * Responsive layout tokens. Mobile first: every value below starts from the
  * phone layout, and wider screens only add room, columns or a side nav.
  *
- * Device classes (Roseline's brief, 6 Dec 2026):
- * - mobile   320 to 767
- * - tablet   768 to 1023
- * - desktop  1024 and up
+ * Device classes (Roseline, 6 Dec 2026):
+ * - mobile   under 834, designed at 390 (as in Figma), still checked down to 320
+ * - tablet   834 to 1279
+ * - desktop  1280 to 1440; wider windows keep the 1440 layout, centred
  *
  * Inside mobile, docs/design-system.md (PR #4) splits "compact" (under 360)
  * from "regular" (360 and up): compact phones get 16 side margins instead of
@@ -15,12 +15,14 @@
  * the web), so the same numbers hold on every target.
  */
 export const breakpoints = {
-  /** Smallest phone we design for (older and low-cost Android). */
+  /** Smallest phone we support (older and low-cost Android). */
   min: 320,
   /** Most current Android phones start here. */
   regular: 360,
-  tablet: 768,
-  desktop: 1024,
+  /** The mobile design width (Figma frames are 390 wide). */
+  mobileDesign: 390,
+  tablet: 834,
+  desktop: 1280,
   /** Large desktop: the side nav and the content column stop growing. */
   wide: 1440,
 } as const;
@@ -114,7 +116,7 @@ export function getLayout(width: number): Layout {
     nav: 'bottom',
     navWidth: 0,
     // Phones are always narrower than this, so content stays fluid. Large
-    // phones in landscape (up to 767) still get one centred column.
+    // phones in landscape (up to 833) still get one centred column.
     readingWidth: READING_CONTENT + margin * 2,
     wideWidth: READING_CONTENT + margin * 2,
     headingScale: 1,

@@ -16,7 +16,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      // Phones (under 768): bottom bar. Tablets: left rail. Desktop: left sidebar.
+      // Phones (under 834): bottom bar. Tablets: left rail. Desktop: left sidebar.
       screenOptions={{ headerShown: false, tabBarPosition: nav === 'bottom' ? 'bottom' : 'left' }}
       tabBar={({ state, emitter, navigateToTab }) => {
         const activeKey = state.routes[state.index].name;

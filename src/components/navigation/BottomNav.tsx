@@ -42,7 +42,7 @@ const BAR_PADDING_X = space.xs2;
 const LABEL_SLACK = 4;
 
 /**
- * Phone tab bar (under 768 wide). Wired to Expo Router in app/(tabs)/_layout.tsx
+ * Phone tab bar (under 834 wide). Wired to Expo Router in app/(tabs)/_layout.tsx
  * through the Tabs `tabBar` prop; tablets and desktops get SideNav instead.
  *
  * 320 rule (Roseline, 6 Dec 2026, docs/design-system.md): labels stay at 16sp.
