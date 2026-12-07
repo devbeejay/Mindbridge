@@ -65,7 +65,7 @@ export default function SignInScreen() {
         const user = creating
           ? await authService.signUpWithEmail(email, password)
           : await authService.signInWithEmail(email, password);
-        routeAfterAuth(user, complete);
+        await routeAfterAuth(user, complete);
       }
     } catch (e) {
       handleError(e);
@@ -79,7 +79,7 @@ export default function SignInScreen() {
     setBusy(provider);
     try {
       const user = provider === 'google' ? await authService.signInWithGoogle() : await authService.signInWithApple();
-      routeAfterAuth(user, complete);
+      await routeAfterAuth(user, complete);
     } catch (e) {
       handleError(e);
     } finally {

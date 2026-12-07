@@ -5,6 +5,7 @@ import { useCheckIns } from '@/features/checkin/CheckInContext';
 import { journalStore, type JournalEntry, type JournalStore, type JournalTag, type ReflectionProgress } from '@/services/journal';
 import { reflectionGenerator, type ReflectionGenerator, type WeeklyReflection } from '@/services/reflection';
 import { riskDetector, type RiskDetector } from '@/services/safety';
+import { onLocalDataChanged } from '@/services/storage/localData';
 
 import { addDays } from './format';
 
@@ -82,9 +83,17 @@ export function JournalProvider({
   }, [load]);
 
   useEffect(() => {
-    load();
-    store.getDraft().then(setDraft, () => {});
-    store.getReflectionProgress().then(setProgress, () => {});
+    const readAll = () => {
+      load();
+      store.getDraft().then(setDraft, () => {});
+      store.getReflectionProgress().then(setProgress, () => {});
+    };
+    readAll();
+    // Read again after sign-out, deletion or restore changes what is on the phone.
+    return onLocalDataChanged(() => {
+      setUnsaved(null);
+      readAll();
+    });
   }, [store, load]);
 
   const build = useCallback(
