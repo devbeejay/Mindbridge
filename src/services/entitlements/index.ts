@@ -2,9 +2,8 @@ import { freeLimits } from '@/config/subscription';
 import type { Subscription } from '@/services/payments/types';
 
 /**
- * What a person can use. Kept deliberately small: the insights flow has its
- * own entitlement interface in progress, and the two need to be reconciled
- * into one before merge.
+ * What a person can use. The one source of truth for MindBridge+ features:
+ * Insights reads 'longTrends' through src/features/insights/access.ts.
  */
 export type Feature = 'unlimitedReflections' | 'longTrends' | 'fullExerciseLibrary';
 

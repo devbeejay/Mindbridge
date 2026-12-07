@@ -176,7 +176,10 @@ export function createSyncService({
     },
     async start() {
       const saved = await store.get<Partial<Persisted>>(STORAGE_KEY);
-      if (saved) data = { ...data, ...saved, settings: { ...defaultSyncSettings, ...saved.settings } };
+      // Nothing saved (first run, or after a data wipe): start from empty.
+      data = saved
+        ? { ...data, ...saved, settings: { ...defaultSyncSettings, ...saved.settings } }
+        : { pending: [], recent: [], known: {}, lastSyncedAt: null, settings: defaultSyncSettings };
       conn = await connectivity.current();
       unsubscribe?.();
       unsubscribe = connectivity.subscribe(onConnectivity);

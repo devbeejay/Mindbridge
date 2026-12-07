@@ -15,6 +15,7 @@ import {
 } from '@/services/payments';
 import { emptySnapshot } from '@/services/payments/subscriptionStore';
 import { deviceStore } from '@/services/storage/keyValueStore';
+import { onLocalDataChanged } from '@/services/storage/localData';
 
 /**
  * MindBridge+ state for the whole app, kept outside React so it needs no
@@ -51,6 +52,13 @@ export function createSubscriptionState(store: SubscriptionStore, provider: Paym
           emit();
         });
       return loading;
+    },
+    /** Read the device again, after a data wipe or an account restore. */
+    reload() {
+      loading = null;
+      state = { ...emptySnapshot, loaded: false };
+      emit();
+      return api.load();
     },
 
     async checkout(request: CheckoutRequest): Promise<CheckoutResult> {
@@ -100,6 +108,9 @@ export function createSubscriptionState(store: SubscriptionStore, provider: Paym
 export type SubscriptionApi = ReturnType<typeof createSubscriptionState>;
 
 export const subscriptionState = createSubscriptionState(createLocalSubscriptionStore(deviceStore), defaultProvider);
+
+// Flow 8 wipes and restores saved data; read it again so the plan matches.
+onLocalDataChanged(() => void subscriptionState.reload());
 
 export type SubscriptionView = SubscriptionState & {
   entitlements: Entitlements;
