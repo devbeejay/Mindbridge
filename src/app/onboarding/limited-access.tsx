@@ -26,7 +26,7 @@ export default function LimitedAccessScreen() {
       <ListRow
         icon="wind"
         title="Breathing exercises"
-        subtitle="Calm your body in 1 to 5 minutes"
+        subtitle="Calm your body in a few minutes"
         onPress={() => router.push('/breathe')}
       />
       <ListRow
@@ -38,7 +38,7 @@ export default function LimitedAccessScreen() {
       <ListRow
         tone="help"
         icon="heart"
-        title="Need help now?"
+        title="Get help now"
         subtitle="Free support, any time"
         onPress={() => router.push('/need-help')}
       />

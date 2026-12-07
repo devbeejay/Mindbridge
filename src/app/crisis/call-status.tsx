@@ -90,7 +90,7 @@ export default function CallStatusScreen() {
         subtitle="Works without signal"
         onPress={() => router.push('/crisis/safety-plan')}
       />
-      <ListRow icon="wind" title="Breathe with me for 1 minute" subtitle="Slow your body down first" onPress={() => goHomeThen('/breathe')} />
+      <ListRow icon="wind" title="Breathe with me" subtitle="Slow your body down first" onPress={() => goHomeThen('/breathe')} />
       <Text variant="caption" color="inkMuted" style={styles.center}>
         If you are in danger, go to where other people are, or to the nearest hospital emergency department.
       </Text>

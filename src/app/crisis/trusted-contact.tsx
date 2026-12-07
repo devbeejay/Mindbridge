@@ -149,10 +149,10 @@ export default function TrustedContactScreen() {
                 <Text variant="labelStrong">Remove {contact.name}?</Text>
                 <Text color="inkMuted">Their number and your message will be deleted from this phone.</Text>
                 <View style={[styles.row, { gap: t.spacing[2] }]}>
-                  <Button variant="secondary" label="Keep" onPress={() => setConfirmRemove(false)} style={styles.grow} />
+                  <Button variant="secondary" label="Keep contact" onPress={() => setConfirmRemove(false)} style={styles.grow} />
                   <Button
                     variant="danger"
-                    label="Remove"
+                    label="Remove contact"
                     onPress={async () => {
                       await removeContact();
                       setConfirmRemove(false);

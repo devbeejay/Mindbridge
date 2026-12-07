@@ -9,6 +9,7 @@ import { Columns, ContentColumn } from '@/components/layout';
 import { Button, Card, GetHelpButton, ListRow, Note, Text } from '@/components/ui';
 import { useLayout } from '@/hooks/useLayout';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
+import { suggestedBreathing } from '@/features/exercises/suggestion';
 import { formatTime, greeting } from '@/features/checkin/dates';
 import { isRoughMood, moodById } from '@/features/checkin/moods';
 import type { MoodId } from '@/services/checkins';
@@ -81,7 +82,7 @@ export default function TodayScreen() {
             <View style={[styles.actions, layout.compact && styles.actionsStacked]}>
               <Button
                 variant="secondary"
-                label="Change"
+                label="Change mood"
                 accessibilityLabel="Change today's mood"
                 onPress={() => setChangingMood(true)}
                 style={!layout.compact && styles.flex1}
@@ -109,11 +110,11 @@ export default function TodayScreen() {
       <Columns columns={{ mobile: 1, tablet: 2, desktop: split ? 1 : 2 }}>
         <ListRow
           icon="wind"
-          title="Box breathing, 2 min"
+          title={suggestedBreathing.title}
           subtitle="A gentle option for right now"
-          onPress={() => router.navigate('/breathe')}
+          onPress={() => router.push(`/exercise/${suggestedBreathing.id}`)}
         />
-        <ListRow icon="heart" tone="help" title="Need help now?" subtitle="Free support, any time" onPress={() => router.push('/need-help')} />
+        <ListRow icon="heart" tone="help" title="Get help now" subtitle="Free support, any time" onPress={() => router.push('/need-help')} />
       </Columns>
     </View>
   );

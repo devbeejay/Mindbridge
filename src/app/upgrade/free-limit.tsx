@@ -36,7 +36,7 @@ export default function FreeLimitScreen() {
             REFLECTION
           </Text>
         </View>
-        <PageTitle>{`You have used your ${limit} free reflections this week`}</PageTitle>
+        <PageTitle>{`You’ve used your ${limit} free reflections this week`}</PageTitle>
         <View
           accessible
           accessibilityRole="progressbar"
@@ -60,7 +60,7 @@ export default function FreeLimitScreen() {
       <TickList title="Always free" items={alwaysFree} />
 
       <Note icon="info" tone="brand">
-        Nothing is lost. Your entries and check-ins stay on your device.
+        Nothing is lost. Your entries and check-ins stay on this phone.
       </Note>
     </UpgradeLayout>
   );

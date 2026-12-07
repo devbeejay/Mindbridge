@@ -83,7 +83,7 @@ export function planReminders({ prefs, now, checkedInToday, streak }: PlanInput)
       id: `${REMINDER_ID_PREFIX}daily`,
       kind: 'daily',
       title: 'How are you feeling today?',
-      body: 'Your 90-second check-in is ready whenever you are.',
+      body: 'One tap is all it takes, whenever you’re ready.',
       trigger: { kind: 'daily', hour: Math.floor(m / 60), minute: m % 60 },
       url: '/',
       movedFrom: time !== prefs.reminderTime ? prefs.reminderTime : undefined,

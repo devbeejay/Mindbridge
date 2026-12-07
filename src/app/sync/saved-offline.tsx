@@ -59,7 +59,7 @@ export default function SavedOfflineSheet() {
         </View>
         <View ref={headingRef} accessible accessibilityRole="header">
           <Text variant="title1" style={styles.center}>
-            Saved on this device
+            Saved on this phone
           </Text>
         </View>
         <Text color="inkMuted" style={styles.center}>

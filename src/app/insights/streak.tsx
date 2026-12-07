@@ -43,7 +43,7 @@ export default function StreakDetailScreen() {
         icon="wifiOff"
         tone="warning"
         title="Couldn't load your streak"
-        body="Your check-ins are safe on this device. Try again in a moment."
+        body="Your check-ins are safe on this phone. Try again in a moment."
         primary={{ label: 'Try again', onPress: reload }}
         secondary={{ label: 'Back to Insights', onPress: back }}
       />
@@ -70,7 +70,7 @@ export default function StreakDetailScreen() {
           </Text>
         </View>
         <StreakCalendar done={days} firstDay={firstDay} today={today} />
-        <PatternNote>Missed days are just empty circles. There is no penalty, and a 90-second check-in always counts.</PatternNote>
+        <PatternNote>Missed days are just empty circles. There’s no penalty, and any check-in counts.</PatternNote>
         <View style={styles.spacer} />
         {days.has(today) ? (
           <Note icon="checkGreen" tone="success">

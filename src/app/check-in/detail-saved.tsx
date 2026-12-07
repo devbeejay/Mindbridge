@@ -58,7 +58,7 @@ export default function DetailSavedScreen() {
         </Card>
       )}
 
-      <ListRow icon="wind" title="Take a 2-minute break" subtitle="Breathing, any time today" onPress={() => goHomeThen('/breathe')} />
+      <ListRow icon="wind" title="Take a breathing break" subtitle="Short exercises, any time today" onPress={() => goHomeThen('/breathe')} />
       <Button label="Done" onPress={() => finishCheckIn(reminderPrefs)} />
     </CheckInLayout>
   );

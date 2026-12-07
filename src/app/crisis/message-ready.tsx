@@ -36,7 +36,7 @@ export default function MessageReadyScreen() {
 
   if (failed === '1' && !sent) {
     return (
-      <CrisisLayout title="Couldn't open messages">
+      <CrisisLayout title="Couldn't open your SMS app">
         <StateDisc>
           <CrisisIcon name="phoneOff" color={t.colors.helpIcon} size={40} />
         </StateDisc>
@@ -75,7 +75,7 @@ export default function MessageReadyScreen() {
         <Button label="I sent it" onPress={() => setSent(true)} />
         <Button
           variant="secondary"
-          label="Open messages again"
+          label="Open SMS app again"
           onPress={() => launcher.text(contact.phone, contact.message)}
         />
         <Button variant="text" label="Not now" onPress={() => leave()} />
@@ -100,7 +100,7 @@ export default function MessageReadyScreen() {
         subtitle="Works without signal"
         onPress={() => router.push('/crisis/safety-plan')}
       />
-      <ListRow icon="wind" title="Breathe with me for 1 minute" subtitle="Slow your body down first" onPress={() => goHomeThen('/breathe')} />
+      <ListRow icon="wind" title="Breathe with me" subtitle="Slow your body down first" onPress={() => goHomeThen('/breathe')} />
       <ListRow
         tone="help"
         icon={<CrisisIcon name="phone" color={t.colors.helpIcon} size={t.sizes.iconSm} />}

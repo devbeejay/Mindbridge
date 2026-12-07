@@ -74,7 +74,7 @@ export const alwaysFree = [
   'Daily check-ins and journal',
   'Breathing and grounding exercises',
   '7-day mood trends',
-  'Need help now and your safety plan',
+  'Get help now and your safety plan',
 ];
 
 /** Free vs MindBridge+ table on the paywall. */

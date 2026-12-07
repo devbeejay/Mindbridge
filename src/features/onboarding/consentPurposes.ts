@@ -24,5 +24,5 @@ export const consentPurposes: Purpose[] = [
     body: 'Helps us improve. No names or journal text',
     required: false,
   },
-  { key: 'reminders', title: 'Reminders and nudges', body: 'Gentle prompts. Change anytime in Settings', required: false },
+  { key: 'reminders', title: 'Reminders and nudges', body: 'Gentle prompts. Change them any time in Profile', required: false },
 ];

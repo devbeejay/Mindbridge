@@ -39,10 +39,10 @@ export const slashInterval = (plan: Plan) => (plan.interval === 'year' ? '/ year
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** "Nov 18, 2026" (Figma style). Fixed English so it does not depend on Intl data. */
+/** "18 Nov 2026" (day first, as written in Nigeria and elsewhere in the app). Fixed English so it does not depend on Intl data. */
 export function formatDate(iso: string): string {
   const d = new Date(iso);
-  return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 /** "29:41" for a countdown. */
