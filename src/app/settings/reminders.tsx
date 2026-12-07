@@ -27,7 +27,7 @@ export default function ReminderSettingsScreen() {
         {/* What the daily reminder looks like on the lock screen. */}
         <View
           accessible
-          accessibilityLabel="Preview of the reminder: How are you feeling today? Your 90-second check-in is ready whenever you are."
+          accessibilityLabel="Preview of the reminder: How are you feeling today? One tap is all it takes, whenever you’re ready."
           style={[styles.preview, { backgroundColor: t.colors.surfaceSunken, borderColor: t.colors.border, borderRadius: t.radii.lg, gap: t.spacing[3], padding: t.spacing[4] }]}>
           <SyncIcon name="appIcon" />
           <View style={styles.flex}>
@@ -41,7 +41,7 @@ export default function ReminderSettingsScreen() {
             </View>
             <Text weight="semiBold">How are you feeling today?</Text>
             <Text variant="caption" color="inkMuted">
-              Your 90-second check-in is ready whenever you are.
+              One tap is all it takes, whenever you’re ready.
             </Text>
           </View>
         </View>
@@ -59,7 +59,7 @@ export default function ReminderSettingsScreen() {
               : 'Notifications are not allowed yet. Allow notifications.'
           }>
           {permission === 'denied'
-            ? 'Notifications are turned off for MindBridge on this phone, so reminders cannot arrive.'
+            ? 'Notifications are turned off for MindBridge on this phone, so reminders can’t arrive.'
             : 'Allow notifications so your reminders can arrive.'}
         </Note>
       ) : null}
@@ -118,7 +118,7 @@ export default function ReminderSettingsScreen() {
       ) : null}
 
       <Note icon={<SyncIcon name="bell" color={t.colors.green700} />}>
-        Reminders are scheduled on this device, so they also arrive when you are offline.
+        Reminders are scheduled on this phone, so they also arrive when you are offline.
       </Note>
 
       {DEVICE_TEST_TOOLS ? <DeviceTestTools /> : null}

@@ -87,7 +87,7 @@ export default function GuardianStatusScreen() {
               <Button label="Ask someone else" onPress={changeContact} />
             ) : (
               <>
-                <Button label="Send it again" loading={busy} disabled={busy} onPress={resend} />
+                <Button label="Resend request" loading={busy} disabled={busy} onPress={resend} />
                 <Button label="Change contact" variant="soft" disabled={busy} onPress={changeContact} />
               </>
             )}
@@ -111,7 +111,7 @@ export default function GuardianStatusScreen() {
         <ListRow
           tone="help"
           icon="heart"
-          title="Need help now?"
+          title="Get help now"
           subtitle="Free support, any time"
           onPress={() => router.push('/need-help')}
         />
@@ -141,7 +141,7 @@ export default function GuardianStatusScreen() {
           <Button label="Change contact" variant="soft" disabled={busy} onPress={changeContact} />
           <View style={{ height: space.xs }} />
           <Button
-            label="Use breathing tools meanwhile"
+            label="Try a breathing exercise"
             variant="secondary"
             onPress={() => router.push('/onboarding/limited-access')}
           />

@@ -48,7 +48,7 @@ export default function DeleteAccountScreen() {
 
   const steps = anonymous
     ? [
-        { when: 'Today', what: 'Your check-ins, journal and settings are deleted from this phone. This cannot be undone.' },
+        { when: 'Today', what: 'Your check-ins, journal and settings are deleted from this phone. This can’t be undone.' },
       ]
     : [
         { when: 'Today', what: "You're signed out and your data is removed from this phone." },
@@ -75,7 +75,7 @@ export default function DeleteAccountScreen() {
       }>
       <HeroBadge icon={<AccountIcon name="trash" color={t.colors.onPrimary} size={32} />} tone="danger" />
       <ScreenTitle
-        title="Delete your account"
+        title="Delete your account?"
         subtitle={
           anonymous
             ? 'This deletes everything you have saved in MindBridge.'
@@ -106,7 +106,7 @@ export default function DeleteAccountScreen() {
       <Checkbox
         checked={understood}
         onChange={setUnderstood}
-        label={anonymous ? 'I understand this cannot be undone' : `I understand my data is deleted for good after ${RECOVERY_DAYS} days`}
+        label={anonymous ? 'I understand this can’t be undone' : `I understand my data is deleted for good after ${RECOVERY_DAYS} days`}
       />
       {error ? <InlineError message={error} /> : null}
     </OnboardingLayout>

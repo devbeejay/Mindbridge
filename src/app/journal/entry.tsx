@@ -111,7 +111,7 @@ export default function JournalEntryScreen() {
               </Text>
             </View>
             <Note icon="alert" tone="warning" live>
-              Couldn&apos;t save. Your entry is kept on this device and we&apos;ll retry.
+              Couldn&apos;t save yet. Your entry is kept on this phone and we&apos;ll keep trying.
             </Note>
             <Card padding={4} style={{ borderRadius: 20 }}>
               <Text>{(unsaved?.body ?? body).trim()}</Text>
@@ -203,7 +203,7 @@ export default function JournalEntryScreen() {
             <View style={styles.privacy}>
               <FlowIcon name="lock" color={t.colors.green700} size={16} />
               <Text variant="caption" color="inkMuted" style={styles.flex}>
-                Private · saved on this device. Works offline.
+                Private · saved on this phone. Works offline.
               </Text>
             </View>
 

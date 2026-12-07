@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, useSyncExterna
 import { AppState } from 'react-native';
 
 import { syncService as defaultService, type SyncService, type SyncState } from '@/services/sync';
+import { onLocalDataChanged } from '@/services/storage/localData';
 
 const SyncContext = createContext<SyncService | null>(null);
 
@@ -12,8 +13,11 @@ export function SyncProvider({ children, service = defaultService }: { children:
     const sub = AppState.addEventListener('change', (s) => {
       if (s === 'active') void service.syncNow();
     });
+    // Flow 8 wipes and restores saved data: read the queue again.
+    const offData = onLocalDataChanged(() => void service.start());
     return () => {
       sub.remove();
+      offData();
       service.stop();
     };
   }, [service]);

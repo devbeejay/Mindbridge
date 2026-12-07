@@ -2,9 +2,8 @@ import { freeLimits } from '@/config/subscription';
 import type { Subscription } from '@/services/payments/types';
 
 /**
- * What a person can use. Kept deliberately small: the insights flow has its
- * own entitlement interface in progress, and the two need to be reconciled
- * into one before merge.
+ * What a person can use. The one source of truth for MindBridge+ features:
+ * Insights reads 'longTrends' through src/features/insights/access.ts.
  */
 export type Feature = 'unlimitedReflections' | 'longTrends' | 'fullExerciseLibrary';
 
@@ -37,7 +36,15 @@ export function entitlementsFor(sub: Subscription | null, now: Date = new Date()
 
 /* ----------------------------- Free tier quota ---------------------------- */
 
-export type Usage = { weekStart: string; reflections: number };
+export type Usage = {
+  weekStart: string;
+  reflections: number;
+  /**
+   * Days this week whose reflection was already counted (see reflectionKey).
+   * Opening it again the same day is free.
+   */
+  opened?: string[];
+};
 
 export type Quota = { used: number; limit: number; remaining: number; resetsAt: string };
 
@@ -57,7 +64,7 @@ function nextMonday(d: Date): Date {
 /** This week's usage; last week's count resets to zero on Monday. */
 export function currentUsage(usage: Usage | null, now: Date = new Date()): Usage {
   const week = weekStartOf(now);
-  return usage && usage.weekStart === week ? usage : { weekStart: week, reflections: 0 };
+  return usage && usage.weekStart === week ? usage : { weekStart: week, reflections: 0, opened: [] };
 }
 
 export function reflectionQuota(usage: Usage | null, now: Date = new Date()): Quota {
@@ -69,4 +76,36 @@ export function reflectionQuota(usage: Usage | null, now: Date = new Date()): Qu
 /** Can this person start another reflection right now? */
 export function canReflect(ent: Entitlements, usage: Usage | null, now: Date = new Date()): boolean {
   return ent.has('unlimitedReflections') || reflectionQuota(usage, now).remaining > 0;
+}
+
+/* --------------------------- Reflection metering -------------------------- */
+
+/**
+ * Which free reflection this is. The weekly reflection covers the 7 days up
+ * to today, so it is keyed by its last day: opening it on a given day uses
+ * one free reflection, and reopening it that day, even after writing more
+ * entries, is free. Writing more never costs a reflection.
+ */
+export function reflectionKey(r: { to: string }): string {
+  return r.to;
+}
+
+export type ReflectionAccess = 'open' | 'limit';
+
+/** Whether this reflection can be opened: always on MindBridge+, already counted this week, or quota left. */
+export function reflectionAccess(ent: Entitlements, usage: Usage | null, key: string, now: Date = new Date()): ReflectionAccess {
+  if (ent.has('unlimitedReflections')) return 'open';
+  if (currentUsage(usage, now).opened?.includes(key)) return 'open';
+  return reflectionQuota(usage, now).remaining > 0 ? 'open' : 'limit';
+}
+
+/**
+ * Usage after opening a reflection on the free tier. Each day is counted
+ * once; nothing is added past the limit.
+ */
+export function recordReflectionUse(usage: Usage | null, key: string, now: Date = new Date()): Usage {
+  const week = currentUsage(usage, now);
+  const opened = week.opened ?? [];
+  if (opened.includes(key) || week.reflections >= freeLimits.reflectionsPerWeek) return week;
+  return { ...week, reflections: week.reflections + 1, opened: [...opened, key] };
 }

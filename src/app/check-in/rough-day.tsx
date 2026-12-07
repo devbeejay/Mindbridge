@@ -28,9 +28,9 @@ export default function RoughDayScreen() {
           Your check-in is saved. Want something that might help right now?
         </Text>
       </View>
-      <ListRow icon="wind" title="Breathe for 1 minute" subtitle="Slow your body down first" onPress={() => goHomeThen('/breathe')} />
+      <ListRow icon="wind" title="Breathe with me" subtitle="Slow your body down first" onPress={() => goHomeThen('/breathe')} />
       <ListRow icon="book" title="Write it out" subtitle="Private, just for you" onPress={() => goHomeThen('/journal')} />
-      <ListRow icon="heart" tone="help" title="Need help now?" subtitle="Free support, any time" onPress={() => router.push('/need-help')} />
+      <ListRow icon="heart" tone="help" title="Get help now" subtitle="Free support, any time" onPress={() => router.push('/need-help')} />
       <Button variant="secondary" label="Not now" onPress={goHome} />
     </CheckInLayout>
   );

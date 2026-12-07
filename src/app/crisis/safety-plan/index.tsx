@@ -70,9 +70,9 @@ export default function SafetyPlanScreen() {
       })}
 
       <Text variant="caption" color="inkMuted">
-        If you are in danger now, use Need help now to call 112 or a helpline.
+        If you&apos;re in danger now, use Get help now to call 112 or a helpline.
       </Text>
-      <Button variant="secondary" label="Need help now" onPress={() => router.push('/need-help')} />
+      <Button variant="secondary" label="Get help now" onPress={() => router.push('/need-help')} />
     </CrisisLayout>
   );
 }

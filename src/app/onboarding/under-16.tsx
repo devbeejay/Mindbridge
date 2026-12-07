@@ -16,8 +16,8 @@ export default function UnderSixteenScreen() {
         MindBridge is for ages 16 and up
       </Text>
       <Text variant="body2" style={{ color: colors.text }}>
-        From 16 we need a parent or guardian&apos;s approval, and we can&apos;t offer that for under 16 yet. This is
-        about keeping your information safe. You haven&apos;t done anything wrong.
+        We can&apos;t offer MindBridge to people under 16 yet. This is to keep your information safe. You
+        haven&apos;t done anything wrong.
       </Text>
       <ListRow
         tone="help"
@@ -29,10 +29,10 @@ export default function UnderSixteenScreen() {
       {notify ? (
         // No contact details are collected from under-16s, so this is a local note only.
         <Note icon="shieldCheck" tone="brand">
-          Thanks. Check back with a parent or guardian when you turn 16.
+          When you turn 16, come back with a parent or guardian. They can approve your account in under a minute.
         </Note>
       ) : (
-        <Button label="Tell me when it's available" variant="secondary" onPress={() => setNotify(true)} />
+        <Button label="What happens when I turn 16?" variant="secondary" onPress={() => setNotify(true)} />
       )}
     </OnboardingLayout>
   );

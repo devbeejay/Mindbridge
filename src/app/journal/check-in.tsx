@@ -41,14 +41,14 @@ export default function JournalSafetyCheckIn() {
           Some of what you wrote sounds really heavy. You don&apos;t have to carry it alone. Would one of these help right now?
         </Text>
       </View>
-      <ListRow icon="heart" tone="help" title="Need help now" subtitle="Talk to someone. Free, any time." onPress={() => router.push('/need-help')} />
+      <ListRow icon="heart" tone="help" title="Get help now" subtitle="Talk to someone. Free, any time." onPress={() => router.push('/need-help')} />
       <ListRow
         icon={<CrisisIcon name="plan" color={t.colors.green700} size={t.sizes.iconSm} />}
         title={hasPlan ? 'Open my safety plan' : 'Make a safety plan'}
         subtitle={hasPlan ? 'The steps you wrote for times like this' : 'A few steps for hard moments. Works offline'}
         onPress={() => router.push('/crisis/safety-plan')}
       />
-      <ListRow icon="wind" title="Breathe for 1 minute" subtitle="Slow your body down first" onPress={() => goHomeThen('/breathe')} />
+      <ListRow icon="wind" title="Breathe with me" subtitle="Slow your body down first" onPress={() => goHomeThen('/breathe')} />
       <Note icon="lock" tone="neutral">
         Your entry is saved and private. Nobody has been told about it.
       </Note>

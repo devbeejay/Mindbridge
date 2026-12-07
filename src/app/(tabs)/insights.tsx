@@ -100,7 +100,7 @@ export default function InsightsScreen() {
         icon="wifiOff"
         tone="warning"
         title="Couldn't load your insights"
-        body="Your check-ins are safe on this device. Try again in a moment."
+        body="Your check-ins are safe on this phone. Try again in a moment."
         primary={{ label: 'Try again', onPress: reload }}
         secondary={{ label: 'Check in now', onPress: checkIn }}
       />
@@ -142,7 +142,7 @@ export default function InsightsScreen() {
             )}
           </View>
         ) : (
-          <Text variant="title3">No check-ins in this range yet</Text>
+          <Text variant="title3">{`No check-ins in the last ${range} days`}</Text>
         )}
         <MoodChart points={timeline} description={chartDescription(summary)} />
       </Card>

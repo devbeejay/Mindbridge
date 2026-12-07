@@ -95,7 +95,7 @@ export default function RemindersScreen() {
         </Text>
         <Text variant="body3" color="textMuted" style={styles.center}>
           {denied
-            ? 'Your phone is blocking notifications from MindBridge, so reminders cannot reach you. You can turn them on in Settings.'
+            ? 'Your phone is blocking notifications from MindBridge, so reminders can’t reach you. You can turn them on in Settings.'
             : 'One calm nudge a day. No red badges, no guilt.'}
         </Text>
       </View>
@@ -117,7 +117,7 @@ export default function RemindersScreen() {
               <Button
                 label={formatClock(time)}
                 accessibilityLabel={`Reminder time, ${formatClock(time)}`}
-                accessibilityHint="Changes to the next time"
+                accessibilityHint="Moves the reminder to the next time option"
                 fullWidth={false}
                 onPress={nextTime}
               />

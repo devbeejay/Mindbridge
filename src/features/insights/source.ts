@@ -1,16 +1,15 @@
 import { checkInStore, type CheckIn, type MoodId } from '@/services/checkins';
 import { dayKey } from '@/features/checkin/dates';
 import { addDays } from '@/features/journal/format';
+import { exerciseSessionStore } from '@/services/exercises';
 import { isPreviewBuild, journalStore, type JournalEntry } from '@/services/journal';
 
 export type InsightsData = {
   checkIns: CheckIn[];
   entries: JournalEntry[];
   /**
-   * Days with a breathing or grounding session, or null until the exercises
-   * flow (Flow 4) is merged; then fill it in `localInsightsSource` from
-   * exerciseSessionStore.list() (completed sessions, local day of endedAt).
-   * The Breathing tile is hidden while this is null rather than showing 0.
+   * Days with a finished breathing or grounding session (local day of
+   * endedAt). null hides the Breathing tile rather than showing 0.
    */
   exerciseDays: string[] | null;
 };
@@ -22,8 +21,15 @@ export interface InsightsSource {
 
 export const localInsightsSource: InsightsSource = {
   async load() {
-    const [checkIns, entries] = await Promise.all([checkInStore.list(), journalStore.list()]);
-    return { checkIns, entries, exerciseDays: null };
+    const [checkIns, entries, sessions] = await Promise.all([
+      checkInStore.list(),
+      journalStore.list(),
+      exerciseSessionStore.list().catch(() => null),
+    ]);
+    const exerciseDays = sessions
+      ? [...new Set(sessions.filter((s) => s.completed).map((s) => dayKey(new Date(s.endedAt))))]
+      : null;
+    return { checkIns, entries, exerciseDays };
   },
 };
 

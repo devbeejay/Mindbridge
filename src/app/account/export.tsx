@@ -39,7 +39,7 @@ export default function ExportScreen() {
     setSaveError('');
     try {
       const ok = await saveExportFile(fileName, json);
-      if (!ok) setSaveError('This phone cannot share files. Try again from another app or device.');
+      if (!ok) setSaveError('This device can’t share files. Try exporting from another phone.');
     } catch {
       setSaveError("We couldn't save the file. Please try again.");
     }
@@ -125,7 +125,7 @@ export default function ExportScreen() {
           {"We couldn't make the file. Nothing was shared. Please try again."}
         </Note>
       ) : (
-        <Note icon="info">The file is a JSON file, which other apps and services can read. It works offline.</Note>
+        <Note icon="info">It&apos;s a JSON file, a standard format other apps can open. You can export without internet.</Note>
       )}
     </OnboardingLayout>
   );

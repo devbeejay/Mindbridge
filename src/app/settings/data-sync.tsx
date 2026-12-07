@@ -31,11 +31,11 @@ function headline(s: SyncState) {
     case 'syncing':
       return { title: `Syncing ${itemCount(s.progress?.total ?? n)}`, body: s.backOnline ? 'You are back online' : 'Sending your latest changes', tone: 'brand' as const };
     case 'offline':
-      return { title: 'You are offline', body: n ? `${itemCount(n)} will sync when you reconnect` : 'Everything is saved on this device', tone: 'warning' as const };
+      return { title: 'You are offline', body: n ? `${itemCount(n)} will sync when you reconnect` : 'Everything is saved on this phone', tone: 'warning' as const };
     case 'waitingForWifi':
       return { title: 'Waiting for Wi-Fi', body: `${itemCount(n)} will sync on Wi-Fi`, tone: 'warning' as const };
     case 'error':
-      return { title: 'Could not sync just now', body: `We will try again soon. ${itemCount(n)} safe on this device`, tone: 'warning' as const };
+      return { title: "Couldn't sync just now", body: `We'll try again soon. ${itemCount(n)} safe on this phone`, tone: 'warning' as const };
     default:
       if (n) return { title: `${itemCount(n)} waiting`, body: 'Syncing in a moment', tone: 'brand' as const };
       return {
@@ -164,7 +164,7 @@ export default function DataSyncScreen() {
         />
       </Card>
 
-      <Note icon="lock">Everything is stored on this device first, so nothing is lost if you go offline.</Note>
+      <Note icon="lock">Everything is stored on this phone first, so nothing is lost if you go offline.</Note>
 
       {SHOW_PREVIEW_CONTROLS ? (
         <Card variant="sunken" gap={2}>

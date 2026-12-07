@@ -33,7 +33,7 @@ export default function NeedHelpScreen() {
   };
 
   return (
-    <CrisisLayout title="Need help now" close fallback="/">
+    <CrisisLayout title="Get help now" close fallback="/">
       <View style={{ gap: t.spacing[2] }}>
         <Text variant="title1">You&apos;re not alone.</Text>
         <Text color="inkMuted">
@@ -97,7 +97,7 @@ export default function NeedHelpScreen() {
         subtitle={items ? `${items} ${items === 1 ? 'thing' : 'things'} saved. Works offline` : 'Make one now. Works offline'}
         onPress={() => router.push('/crisis/safety-plan')}
       />
-      <ListRow icon="wind" title="Breathe with me for 1 minute" subtitle="Slow your body down first" onPress={() => goHomeThen('/breathe')} />
+      <ListRow icon="wind" title="Breathe with me" subtitle="Slow your body down first" onPress={() => goHomeThen('/breathe')} />
 
       <Note icon="info" tone="neutral">
         This screen works without internet. Calls and texts need phone signal.

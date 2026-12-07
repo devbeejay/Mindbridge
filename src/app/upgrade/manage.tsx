@@ -51,7 +51,7 @@ export default function ManageSubscriptionScreen() {
       await fn();
       setConfirming(false);
     } catch {
-      setError("That didn't go through. Check your connection and try again.");
+      setError("We couldn't update your subscription. Check your connection and try again.");
     } finally {
       setBusy(false);
     }

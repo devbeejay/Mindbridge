@@ -7,6 +7,8 @@ import { EntryCard, ReflectionCard, SkeletonCard, StatePanel } from '@/component
 import { Columns, ContentColumn } from '@/components/layout';
 import { Button, Chip, GetHelpButton, Note, SelectGroup, Text, useDelayedFlag } from '@/components/ui';
 import { useJournal } from '@/features/journal/JournalContext';
+import { useSubscriptionDemo } from '@/features/subscription/demo';
+import { reflectionNote, useReflectionGate } from '@/features/subscription/reflectionGate';
 import { tagLabel, tagOptions } from '@/features/journal/prompts';
 import { useLayout } from '@/hooks/useLayout';
 import { isPreviewBuild, setJournalDemo, type JournalDemo, type JournalTag } from '@/services/journal';
@@ -33,6 +35,12 @@ export default function JournalScreen() {
     if (demo !== 'savefail') reload();
   }, [demo, reload]);
 
+  // Preview builds: add &plan=free|limit|active to show the free reflection limit or MindBridge+.
+  const { plan } = useLocalSearchParams<{ plan?: string }>();
+  useSubscriptionDemo(plan);
+  const gate = useReflectionGate(reflection);
+  const openReflection = () => router.push(gate.access === 'limit' ? '/upgrade/free-limit' : '/journal/reflection');
+
   // Only offer filters for topics the person has used.
   const usedTags = useMemo(() => tagOptions.filter((o) => entries.some((e) => e.tags.includes(o.value))), [entries]);
   // A topic filter falls back to All once no entry uses that topic.
@@ -56,9 +64,9 @@ export default function JournalScreen() {
         icon="wifiOff"
         tone="warning"
         title="Couldn't load your journal"
-        body="Your entries are safe on this device. Check your connection and try again."
+        body="Your entries are still saved on this phone. Try again in a moment."
         primary={{ label: 'Try again', onPress: reload }}
-        secondary={{ label: 'Keep working offline', onPress: () => newEntry() }}
+        secondary={{ label: 'Write a new entry', onPress: () => newEntry() }}
       />
     );
   } else if (empty) {
@@ -66,8 +74,8 @@ export default function JournalScreen() {
       <StatePanel
         icon="book"
         tone="brand"
-        title="Nothing here yet"
-        body="Write one line about today. Entries stay private to you."
+        title="Start your journal"
+        body="Write one line about today. Only you can read your entries."
         primary={{ label: 'Write your first entry', onPress: () => newEntry(false) }}
         secondary={{ label: 'Start with a prompt', onPress: () => newEntry(true) }}
       />
@@ -83,10 +91,10 @@ export default function JournalScreen() {
           </SelectGroup>
         )}
         {reflection && active === 'all' && (
-          <ReflectionCard reflection={reflection} onPress={() => router.push('/journal/reflection')} />
+          <ReflectionCard reflection={reflection} note={reflectionNote(gate)} onPress={openReflection} />
         )}
         {shown.length === 0 ? (
-          <Text color="inkMuted">{`No entries about ${tagLabel[active as JournalTag]} yet.`}</Text>
+          <Text color="inkMuted">{`No entries tagged ${tagLabel[active as JournalTag]} yet. Add the tag when you write to see them here.`}</Text>
         ) : (
           <Columns columns={{ mobile: 1, desktop: 2 }} gap={t.spacing[4]}>
             {shown.map((e) => (
@@ -117,7 +125,7 @@ export default function JournalScreen() {
           </View>
           {unsaved && (
             <Note icon="alert" tone="warning" actionLabel="Try now" onPress={() => retryUnsaved().catch(() => {})} live>
-              {"One entry hasn't saved yet. It's kept on this device and we'll keep trying."}
+              {"One entry hasn't saved yet. It's kept on this phone and we'll keep trying."}
             </Note>
           )}
           {body}

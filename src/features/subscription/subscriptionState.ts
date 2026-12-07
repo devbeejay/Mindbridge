@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { studentEmailDomains, type PlanId } from '@/config/subscription';
-import { currentUsage, entitlementsFor, reflectionQuota, type Entitlements, type Quota } from '@/services/entitlements';
+import { currentUsage, entitlementsFor, recordReflectionUse, reflectionQuota, type Entitlements, type Quota } from '@/services/entitlements';
 import {
   createLocalSubscriptionStore,
   paymentProvider as defaultProvider,
@@ -15,6 +15,7 @@ import {
 } from '@/services/payments';
 import { emptySnapshot } from '@/services/payments/subscriptionStore';
 import { deviceStore } from '@/services/storage/keyValueStore';
+import { onLocalDataChanged } from '@/services/storage/localData';
 
 /**
  * MindBridge+ state for the whole app, kept outside React so it needs no
@@ -52,6 +53,13 @@ export function createSubscriptionState(store: SubscriptionStore, provider: Paym
         });
       return loading;
     },
+    /** Read the device again, after a data wipe or an account restore. */
+    reload() {
+      loading = null;
+      state = { ...emptySnapshot, loaded: false };
+      emit();
+      return api.load();
+    },
 
     async checkout(request: CheckoutRequest): Promise<CheckoutResult> {
       const result = await provider.checkout(request);
@@ -79,10 +87,15 @@ export function createSubscriptionState(store: SubscriptionStore, provider: Paym
       if (!state.subscription) return;
       await set({ subscription: await provider.resume(state.subscription) });
     },
-    /** Count one free-tier reflection. Call when a reflection is made. */
-    recordReflection() {
-      const usage = currentUsage(state.usage, now());
-      return set({ usage: { ...usage, reflections: usage.reflections + 1 } });
+    /**
+     * Count a reflection against the free weekly limit. Free tier only, and
+     * the same reflection (by reflectionKey) counts once a week.
+     */
+    recordReflection(key: string) {
+      if (entitlementsFor(state.subscription, now()).has('unlimitedReflections')) return Promise.resolve();
+      const before = currentUsage(state.usage, now()).reflections;
+      const next = recordReflectionUse(state.usage, key, now());
+      return next.reflections === before ? Promise.resolve() : set({ usage: next });
     },
     /** Placeholder student check: the email ends in a school domain. A real check sends a code. */
     async verifyStudent(email: string): Promise<boolean> {
@@ -100,6 +113,9 @@ export function createSubscriptionState(store: SubscriptionStore, provider: Paym
 export type SubscriptionApi = ReturnType<typeof createSubscriptionState>;
 
 export const subscriptionState = createSubscriptionState(createLocalSubscriptionStore(deviceStore), defaultProvider);
+
+// Flow 8 wipes and restores saved data; read it again so the plan matches.
+onLocalDataChanged(() => void subscriptionState.reload());
 
 export type SubscriptionView = SubscriptionState & {
   entitlements: Entitlements;

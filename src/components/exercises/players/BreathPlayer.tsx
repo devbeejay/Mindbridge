@@ -10,6 +10,7 @@ import { secondsLeft } from '@/features/exercises/engine';
 import type { Exercise } from '@/features/exercises/types';
 import { useExercisePrefs, usePlayerSession } from '@/features/exercises/usePlayerSession';
 import { useLayout } from '@/hooks/useLayout';
+import { isPreviewBuild } from '@/services/journal';
 import { useTheme } from '@/theme';
 
 import { ExerciseIcon, type ExerciseIconName } from '../ExerciseIcon';
@@ -123,7 +124,9 @@ export function BreathPlayer({ exercise }: { exercise: Exercise }) {
             <View style={[styles.panel, { backgroundColor: c.pine800, borderRadius: t.radii.lg, padding: t.spacing[4], gap: t.spacing[2] }]}>
               <Text style={{ color: c.onPrimary }}>{exercise.about}</Text>
               <Text variant="caption" style={{ color: c.onDarkMuted }}>
-                Stop if you feel dizzy and breathe normally. Script is a draft awaiting clinical review.
+                {isPreviewBuild && exercise.review === 'draft'
+                  ? 'Stop if you feel dizzy and breathe normally. Preview: this script is a draft awaiting clinical review.'
+                  : 'Stop if you feel dizzy and breathe normally.'}
               </Text>
             </View>
           )}
@@ -157,8 +160,8 @@ export function BreathPlayer({ exercise }: { exercise: Exercise }) {
           <View style={[styles.panel, { backgroundColor: c.pine800, borderRadius: t.radii.lg }]}>
             <DarkSwitchRow
               icon="phone"
-              title="Haptic pulses"
-              description={Platform.OS === 'web' ? 'On your phone, feel each breath with eyes closed' : 'Feel each breath with eyes closed'}
+              title="Vibrate with each breath"
+              description={Platform.OS === 'web' ? 'On your phone, follow along with your eyes closed' : 'Follow along with your eyes closed'}
               value={prefs.haptics}
               onChange={(v) => setPrefs({ haptics: v })}
             />

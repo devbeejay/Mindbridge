@@ -3,24 +3,37 @@ import { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MoodFace, MoodPicker, StreakBanner } from '@/components/checkin';
+import { MoodPicker } from '@/components/checkin';
+import { CheckedInSummary, longDay, PromptCard, SectionTitle, WeekStrip } from '@/components/home/parts';
 import { OfflineBanner, SyncFootnote } from '@/components/sync';
-import { Columns, ContentColumn } from '@/components/layout';
-import { Button, Card, GetHelpButton, ListRow, Note, Text } from '@/components/ui';
+import { ContentColumn } from '@/components/layout';
+import { Card, CardDivider, GetHelpButton, ListRow, Note, Text } from '@/components/ui';
 import { useLayout } from '@/hooks/useLayout';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
-import { formatTime, greeting } from '@/features/checkin/dates';
-import { isRoughMood, moodById } from '@/features/checkin/moods';
+import { dayKey, formatTime, greeting } from '@/features/checkin/dates';
+import { isRoughMood } from '@/features/checkin/moods';
+import { suggestedBreathing } from '@/features/exercises/suggestion';
+import { dayStatus, lastSevenDays } from '@/features/insights/compute';
+import { useJournal } from '@/features/journal/JournalContext';
+import { promptForDay } from '@/features/journal/prompts';
 import type { MoodId } from '@/services/checkins';
 import { colors, fontFamily, scaleHeading, space } from '@/theme';
 
 /**
- * Today tab. Figma Flow 2: "Home · one-tap check-in" (375:835) before today's
- * check-in, "Home · after check-in" (419:1174) once saved. Tapping Change
- * brings the faces back with today's mood selected and the "Saved at" toast.
+ * Today tab: the daily loop in one place. Based on Figma Flow 2 ("Home ·
+ * one-tap check-in" 375:835, "Home · after check-in" 419:1174), reworked in
+ * the 7 Dec 2026 design pass:
+ * - Date above the greeting, so the screen answers "what day is it for me".
+ * - One check-in card: the faces before, the mood summary after, and this
+ *   week's strip under both (replaces the separate streak banner).
+ * - Suggestions follow the mood: low and rough days lead with support; other
+ *   days offer today's journal prompt and a breathing exercise.
+ * - The Get help pill stays in the header on every day; the Get help row only
+ *   appears on hard days, so it isn't repeated twice on good ones.
  */
 export default function TodayScreen() {
-  const { ready, today, streak, saveMood, changingMood, setChangingMood } = useCheckIns();
+  const { ready, today, streak, checkIns, saveMood, changingMood, setChangingMood } = useCheckIns();
+  const { entries } = useJournal();
   const layout = useLayout();
   // Desktop (1280 and up): check-in and suggestions side by side.
   const split = layout.device === 'desktop';
@@ -40,6 +53,14 @@ export default function TodayScreen() {
   };
 
   const showPicker = ready && (!today || changingMood);
+  const todayKey = dayKey();
+  const days = new Set(checkIns.map((c) => c.day));
+  const firstDay = checkIns.reduce<string | null>((m, c) => (!m || c.day < m ? c.day : m), null);
+  const week = lastSevenDays(todayKey).map((day) => ({ day, status: dayStatus(day, days, firstDay, todayKey) }));
+  const wroteToday = entries.some((e) => dayKey(new Date(e.createdAt)) === todayKey);
+  // Low and rough days lead with support; other days with the journal prompt.
+  const hardDay = !!today && (today.mood === 'low' || today.mood === 'rough');
+  const prompt = promptForDay();
 
   // Figma: 28 at 390 wide. Under 380, 24 so the Get help pill still fits beside it.
   // Tablets and desktops scale the heading up to keep it the clear first thing to read.
@@ -47,74 +68,74 @@ export default function TodayScreen() {
   const faceSize = layout.width < 340 ? 44 : layout.device === 'mobile' ? 52 : 60;
 
   const checkIn = (
-    <View style={{ gap: showPicker ? space.base : 14 }}>
+    <Card gap={4}>
       {showPicker && (
-        <>
-          <Text color="textMuted">How are you feeling right now?</Text>
+        <View style={{ gap: space.sm }}>
+          <Text variant="title3" accessibilityRole="header">
+            How are you feeling right now?
+          </Text>
           <MoodPicker
             selected={changingMood ? (today?.mood ?? null) : null}
             onSelect={onSelect}
             compact={layout.width < 340}
             faceSize={faceSize}
+            bare
           />
           {today && (
             <Note icon="checkGreen" tone="success" actionLabel="Add detail" onPress={() => router.push('/check-in/detail')}>
               {`Saved at ${formatTime(today.updatedAt)}`}
             </Note>
           )}
-        </>
+        </View>
       )}
 
       {ready && today && !changingMood && (
+        <CheckedInSummary checkIn={today} onChange={() => setChangingMood(true)} onDetail={() => router.push('/check-in/detail')} />
+      )}
+
+      {ready && checkIns.length > 0 && (
         <>
-          <Card gap={3}>
-            <View style={styles.cardHead}>
-              <MoodFace mood={today.mood} size={48} />
-              <View style={styles.flex1}>
-                <Text weight="semiBold">Checked in today</Text>
-                <Text variant="caption" color="inkMuted">
-                  {moodById[today.mood].label} at {formatTime(today.updatedAt)}
-                </Text>
-              </View>
-            </View>
-            {/* Side by side when there is room; stacked on the narrowest phones so labels never clip. */}
-            <View style={[styles.actions, layout.compact && styles.actionsStacked]}>
-              <Button
-                variant="secondary"
-                label="Change"
-                accessibilityLabel="Change today's mood"
-                onPress={() => setChangingMood(true)}
-                style={!layout.compact && styles.flex1}
-              />
-              <Button
-                variant="secondary"
-                label={today.detail ? 'Edit detail' : 'Add detail'}
-                onPress={() => router.push('/check-in/detail')}
-                style={!layout.compact && styles.flex1}
-              />
-            </View>
-          </Card>
-          {streak > 0 && <StreakBanner days={streak} />}
+          <CardDivider />
+          <WeekStrip week={week} streak={streak} checkedInToday={!!today} onPress={() => router.push('/insights/streak')} />
         </>
       )}
-    </View>
+    </Card>
+  );
+
+  const breathing = (
+    <ListRow
+      icon="wind"
+      title={suggestedBreathing.title}
+      subtitle="A gentle reset for right now"
+      onPress={() => router.push(`/exercise/${suggestedBreathing.id}`)}
+    />
   );
 
   const suggestions = ready && (
     <View style={styles.section}>
-      <Text variant="body1" weight="semiBold" accessibilityRole="header">
-        Suggested for you
-      </Text>
-      {/* One column on phones and in the desktop side column; two cards side by side otherwise. */}
-      <Columns columns={{ mobile: 1, tablet: 2, desktop: split ? 1 : 2 }}>
-        <ListRow
-          icon="wind"
-          title="Box breathing, 2 min"
-          subtitle="A gentle option for right now"
-          onPress={() => router.navigate('/breathe')}
-        />
-        <ListRow icon="heart" tone="help" title="Need help now?" subtitle="Free support, any time" onPress={() => router.push('/need-help')} />
-      </Columns>
+      {hardDay ? (
+        <>
+          <SectionTitle sub="Go gently today. Pick whatever feels doable.">For a hard day</SectionTitle>
+          <ListRow icon="heart" tone="help" title="Get help now" subtitle="Free support, any time" onPress={() => router.push('/need-help')} />
+          {breathing}
+          <ListRow
+            icon="book"
+            title="Write it out"
+            subtitle="Private, just for you"
+            onPress={() => router.push('/journal/entry?prompt=0')}
+          />
+        </>
+      ) : (
+        <>
+          <SectionTitle>For you today</SectionTitle>
+          {wroteToday ? (
+            <ListRow icon="book" title="You wrote today" subtitle="Read it, or add another entry" onPress={() => router.navigate('/journal')} />
+          ) : (
+            <PromptCard prompt={prompt.text} onWrite={() => router.push(`/journal/entry?promptId=${prompt.id}`)} />
+          )}
+          {breathing}
+        </>
+      )}
     </View>
   );
 
@@ -125,15 +146,21 @@ export default function TodayScreen() {
           size="wide"
           style={[
             styles.body,
-            layout.device === 'mobile' ? { gap: space.base } : { gap: space.xl2, paddingTop: space.xl },
+            layout.device === 'mobile' ? { gap: space.lg } : { gap: space.xl2, paddingTop: space.xl },
           ]}>
-          <View style={styles.header}>
+          {/* Date and Get help share the top row, so the greeting gets the full width and stays on one line. */}
+          <View>
+            <View style={styles.header}>
+              <Text color="inkMuted" style={styles.headerText}>
+                {longDay(new Date(), layout.width < 360)}
+              </Text>
+              <GetHelpButton />
+            </View>
             <Text
               accessibilityRole="header"
               style={[styles.greeting, { fontSize: greetingSize, lineHeight: Math.round(greetingSize * 1.28) }]}>
               {greeting()}
             </Text>
-            <GetHelpButton />
           </View>
 
           {/* Flow 6: offline banner (only while offline). */}
@@ -166,13 +193,10 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1 },
   body: { paddingTop: space.xs, paddingBottom: space.xl3 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  headerText: { flexShrink: 1 },
   greeting: { flexShrink: 1, fontFamily: fontFamily.bold, color: colors.text },
-  section: { gap: 14 },
+  section: { gap: space.sm },
   split: { flexDirection: 'row', alignItems: 'flex-start' },
   main: { flex: 3, minWidth: 0 },
   aside: { flex: 2, minWidth: 0 },
-  flex1: { flex: 1 },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  actions: { flexDirection: 'row', gap: 10 },
-  actionsStacked: { flexDirection: 'column' },
 });
