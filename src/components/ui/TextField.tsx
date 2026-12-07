@@ -1,5 +1,5 @@
 import { forwardRef, useId, useState, type ReactNode } from 'react';
-import { StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
+import { Platform, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
 import { useTheme } from '@/theme';
 
@@ -92,6 +92,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
             { color: disabled ? t.colors.inkMuted : t.colors.ink, paddingVertical: t.spacing[3] },
             style,
           ]}
+          {...webFocusRing}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
@@ -113,8 +114,11 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
   );
 });
 
+/** Web: tells the global focus-ring rule that the box shows focus instead. */
+const webFocusRing = Platform.OS === 'web' ? ({ dataSet: { focusring: 'box' } } as object) : {};
+
 const styles = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'center' },
   multiline: { alignItems: 'flex-start', maxHeight: 200 },
-  input: { flex: 1, minWidth: 0, outlineWidth: 0 }, // web: the box edge already shows focus
+  input: { flex: 1, minWidth: 0 },
 });

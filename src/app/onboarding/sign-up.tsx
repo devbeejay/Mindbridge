@@ -82,10 +82,11 @@ export default function SignUpScreen() {
               disabled={!!busy}
               onPress={() => router.push({ pathname: '/onboarding/sign-in', params: { mode: 'create', method: 'email' } })}
             />
-            {/* Phone sign-up is not drawn on this screen, but "no connection" shows it. Offered as a link. */}
+            {/* Phone sign-up is not drawn on this screen, but "no connection" shows it. Same style as email. */}
             <Button
               label="Continue with phone number"
-              variant="soft"
+              variant="outline"
+              icon={<FlowIcon name="phone" />}
               disabled={!!busy}
               onPress={() => router.push({ pathname: '/onboarding/sign-in', params: { mode: 'create', method: 'phone' } })}
             />
