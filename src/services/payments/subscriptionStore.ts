@@ -1,3 +1,4 @@
+import type { Usage } from '@/services/entitlements';
 import type { KeyValueStore } from '@/services/storage/keyValueStore';
 
 import type { PendingPayment, Subscription } from './types';
@@ -7,7 +8,7 @@ export type SubscriptionSnapshot = {
   subscription: Subscription | null;
   pending: PendingPayment | null;
   /** Free tier use this week (see services/entitlements). */
-  usage: { weekStart: string; reflections: number } | null;
+  usage: Usage | null;
   /** School email that passed the student check. */
   studentEmail: string | null;
 };

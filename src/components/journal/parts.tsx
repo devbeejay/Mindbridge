@@ -54,12 +54,21 @@ export function EntryCard({ entry, onPress }: { entry: JournalEntry; onPress: ()
 }
 
 /** Figma: Weekly reflection card (347:894), green-700 panel. */
-export function ReflectionCard({ reflection, onPress }: { reflection: WeeklyReflection; onPress: () => void }) {
+export function ReflectionCard({
+  reflection,
+  onPress,
+  note,
+}: {
+  reflection: WeeklyReflection;
+  onPress: () => void;
+  /** Free tier allowance line, e.g. "2 of 3 free reflections left this week". */
+  note?: string;
+}) {
   const t = useTheme();
   return (
     <Touchable
       accessibilityRole="button"
-      accessibilityLabel={`Weekly reflection. ${reflection.summary} Read reflection`}
+      accessibilityLabel={`Weekly reflection. ${reflection.summary}${note ? ` ${note}.` : ''} Read reflection`}
       onPress={onPress}
       onDark
       radius={20}
@@ -77,6 +86,11 @@ export function ReflectionCard({ reflection, onPress }: { reflection: WeeklyRefl
         </Text>
         <FlowIcon name="chevronRight" color={t.colors.onPrimary} size={16} />
       </View>
+      {note && (
+        <Text variant="caption" style={{ color: t.colors.mint }}>
+          {note}
+        </Text>
+      )}
     </Touchable>
   );
 }

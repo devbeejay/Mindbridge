@@ -36,7 +36,15 @@ export function entitlementsFor(sub: Subscription | null, now: Date = new Date()
 
 /* ----------------------------- Free tier quota ---------------------------- */
 
-export type Usage = { weekStart: string; reflections: number };
+export type Usage = {
+  weekStart: string;
+  reflections: number;
+  /**
+   * Keys of the reflections already counted this week (see reflectionKey).
+   * Opening the same reflection again is free; a new one counts.
+   */
+  opened?: string[];
+};
 
 export type Quota = { used: number; limit: number; remaining: number; resetsAt: string };
 
@@ -56,7 +64,7 @@ function nextMonday(d: Date): Date {
 /** This week's usage; last week's count resets to zero on Monday. */
 export function currentUsage(usage: Usage | null, now: Date = new Date()): Usage {
   const week = weekStartOf(now);
-  return usage && usage.weekStart === week ? usage : { weekStart: week, reflections: 0 };
+  return usage && usage.weekStart === week ? usage : { weekStart: week, reflections: 0, opened: [] };
 }
 
 export function reflectionQuota(usage: Usage | null, now: Date = new Date()): Quota {
@@ -68,4 +76,38 @@ export function reflectionQuota(usage: Usage | null, now: Date = new Date()): Qu
 /** Can this person start another reflection right now? */
 export function canReflect(ent: Entitlements, usage: Usage | null, now: Date = new Date()): boolean {
   return ent.has('unlimitedReflections') || reflectionQuota(usage, now).remaining > 0;
+}
+
+/* --------------------------- Reflection metering -------------------------- */
+
+/**
+ * Identifies one version of the weekly reflection, so that reopening it
+ * doesn't use up the free allowance. A new entry or check-in changes the
+ * reflection, and the changed one counts as a new reflection.
+ */
+export function reflectionKey(r: { from: string; to: string; headline: string; summary: string; noticed: string; themes: string[] }): string {
+  const text = [r.from, r.to, r.headline, r.summary, r.noticed, r.themes.join(',')].join('|');
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+  return `${r.from}:${h.toString(36)}`;
+}
+
+export type ReflectionAccess = 'open' | 'limit';
+
+/** Whether this reflection can be opened: always on MindBridge+, already counted this week, or quota left. */
+export function reflectionAccess(ent: Entitlements, usage: Usage | null, key: string, now: Date = new Date()): ReflectionAccess {
+  if (ent.has('unlimitedReflections')) return 'open';
+  if (currentUsage(usage, now).opened?.includes(key)) return 'open';
+  return reflectionQuota(usage, now).remaining > 0 ? 'open' : 'limit';
+}
+
+/**
+ * Usage after opening a reflection on the free tier. The same reflection is
+ * counted once a week; nothing is added past the limit.
+ */
+export function recordReflectionUse(usage: Usage | null, key: string, now: Date = new Date()): Usage {
+  const week = currentUsage(usage, now);
+  const opened = week.opened ?? [];
+  if (opened.includes(key) || week.reflections >= freeLimits.reflectionsPerWeek) return week;
+  return { ...week, reflections: week.reflections + 1, opened: [...opened, key] };
 }
