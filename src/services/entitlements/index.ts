@@ -40,8 +40,8 @@ export type Usage = {
   weekStart: string;
   reflections: number;
   /**
-   * Keys of the reflections already counted this week (see reflectionKey).
-   * Opening the same reflection again is free; a new one counts.
+   * Days this week whose reflection was already counted (see reflectionKey).
+   * Opening it again the same day is free.
    */
   opened?: string[];
 };
@@ -81,15 +81,13 @@ export function canReflect(ent: Entitlements, usage: Usage | null, now: Date = n
 /* --------------------------- Reflection metering -------------------------- */
 
 /**
- * Identifies one version of the weekly reflection, so that reopening it
- * doesn't use up the free allowance. A new entry or check-in changes the
- * reflection, and the changed one counts as a new reflection.
+ * Which free reflection this is. The weekly reflection covers the 7 days up
+ * to today, so it is keyed by its last day: opening it on a given day uses
+ * one free reflection, and reopening it that day, even after writing more
+ * entries, is free. Writing more never costs a reflection.
  */
-export function reflectionKey(r: { from: string; to: string; headline: string; summary: string; noticed: string; themes: string[] }): string {
-  const text = [r.from, r.to, r.headline, r.summary, r.noticed, r.themes.join(',')].join('|');
-  let h = 5381;
-  for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
-  return `${r.from}:${h.toString(36)}`;
+export function reflectionKey(r: { to: string }): string {
+  return r.to;
 }
 
 export type ReflectionAccess = 'open' | 'limit';
@@ -102,8 +100,8 @@ export function reflectionAccess(ent: Entitlements, usage: Usage | null, key: st
 }
 
 /**
- * Usage after opening a reflection on the free tier. The same reflection is
- * counted once a week; nothing is added past the limit.
+ * Usage after opening a reflection on the free tier. Each day is counted
+ * once; nothing is added past the limit.
  */
 export function recordReflectionUse(usage: Usage | null, key: string, now: Date = new Date()): Usage {
   const week = currentUsage(usage, now);

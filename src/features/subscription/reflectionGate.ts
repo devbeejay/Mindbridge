@@ -15,8 +15,8 @@ export type ReflectionGate = {
 
 /**
  * Free weekly limit on the journal's weekly reflection (Flow 7 "Free limit
- * reached"). Free users can open freeLimits.reflectionsPerWeek different
- * reflections a week; MindBridge+ has no limit.
+ * reached"). Free users can open the reflection on freeLimits.reflectionsPerWeek
+ * days a week; reopening it the same day is free. MindBridge+ has no limit.
  */
 export function useReflectionGate(reflection: WeeklyReflection | null, api?: SubscriptionApi): ReflectionGate {
   const sub = useSubscription(api);
@@ -39,6 +39,5 @@ export function reflectionNote(gate: ReflectionGate): string | undefined {
   if (!gate.quota || gate.access === 'loading') return undefined;
   if (gate.access === 'limit') return 'Free limit reached. See MindBridge+';
   const { remaining, limit } = gate.quota;
-  // Reopening a reflection already counted costs nothing, so say so plainly.
   return `${remaining} of ${limit} free reflections left this week`;
 }

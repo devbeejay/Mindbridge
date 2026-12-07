@@ -48,12 +48,14 @@ describe('entitlements', () => {
     const free = entitlementsFor(null, local);
     const base = { from: '2026-11-14', to: '2026-11-20', headline: 'A mixed week.', summary: 'You wrote twice this week.', noticed: 'x', themes: ['Work'] };
 
-    it('gives the same key to the same reflection and a new one when it changes', () => {
-      expect(reflectionKey(base)).toBe(reflectionKey({ ...base }));
-      expect(reflectionKey(base)).not.toBe(reflectionKey({ ...base, summary: 'You wrote 3 times this week.' }));
+    it('keys the reflection by day, so writing more the same day costs nothing', () => {
+      const later = { ...base, summary: 'You wrote 3 times this week.' };
+      expect(reflectionKey(base)).toBe(reflectionKey(later));
+      const tomorrow = { ...base, from: '2026-11-15', to: '2026-11-21' };
+      expect(reflectionKey(base)).not.toBe(reflectionKey(tomorrow));
     });
 
-    it('lets a free user open 3 different reflections a week, and reopen them', () => {
+    it('lets a free user open reflections on 3 days a week, and reopen them', () => {
       let usage = null as ReturnType<typeof recordReflectionUse> | null;
       for (const k of ['a', 'b', 'c']) {
         expect(reflectionAccess(free, usage, k, local)).toBe('open');
