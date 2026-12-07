@@ -87,4 +87,15 @@ describe('mock payment provider and subscription state', () => {
     expect(await state.verifyStudent('Ada@unilag.edu.ng ')).toBe(true);
     expect(state.getState().studentEmail).toBe('ada@unilag.edu.ng');
   });
+
+  it('counts each new reflection once on the free tier, and none on MindBridge+', async () => {
+    const { state } = setup();
+    await state.recordReflection('r1');
+    await state.recordReflection('r1');
+    await state.recordReflection('r2');
+    expect(state.getState().usage).toMatchObject({ reflections: 2, opened: ['r1', 'r2'] });
+    await state.checkout({ planId: 'plus-monthly', method: 'card', withTrial: false });
+    await state.recordReflection('r3');
+    expect(state.getState().usage?.reflections).toBe(2);
+  });
 });

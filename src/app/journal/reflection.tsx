@@ -1,4 +1,5 @@
 import { Redirect, router } from 'expo-router';
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,6 +9,7 @@ import { ContentColumn } from '@/components/layout';
 import { Button, Card, Checkbox, Note, Text } from '@/components/ui';
 import { rangeLabel } from '@/features/journal/format';
 import { useJournal } from '@/features/journal/JournalContext';
+import { useReflectionGate } from '@/features/subscription/reflectionGate';
 import { useLayout } from '@/hooks/useLayout';
 import type { WeeklyReflection } from '@/services/reflection';
 import { scaleHeading, useTheme } from '@/theme';
@@ -33,7 +35,18 @@ export default function WeeklyReflectionScreen() {
   const t = useTheme();
   const layout = useLayout();
   const { reflection, reflectionDone, toggleSuggestion } = useJournal();
+  // Free tier: each new reflection uses one of the weekly free reflections.
+  const gate = useReflectionGate(reflection);
+  const { access, key, record } = gate;
+  useEffect(() => {
+    if (access === 'open') record();
+    // Count once per reflection, not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [access, key]);
+
   if (!reflection) return <Redirect href="/journal" />;
+  if (access === 'limit') return <Redirect href="/upgrade/free-limit" />;
+  if (access === 'loading') return <SafeAreaView style={[styles.flex, { backgroundColor: t.colors.surface }]} />;
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/journal'));
   const headline = scaleHeading(24, layout);

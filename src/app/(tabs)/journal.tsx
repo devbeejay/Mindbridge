@@ -7,6 +7,8 @@ import { EntryCard, ReflectionCard, SkeletonCard, StatePanel } from '@/component
 import { Columns, ContentColumn } from '@/components/layout';
 import { Button, Chip, GetHelpButton, Note, SelectGroup, Text, useDelayedFlag } from '@/components/ui';
 import { useJournal } from '@/features/journal/JournalContext';
+import { useSubscriptionDemo } from '@/features/subscription/demo';
+import { reflectionNote, useReflectionGate } from '@/features/subscription/reflectionGate';
 import { tagLabel, tagOptions } from '@/features/journal/prompts';
 import { useLayout } from '@/hooks/useLayout';
 import { isPreviewBuild, setJournalDemo, type JournalDemo, type JournalTag } from '@/services/journal';
@@ -32,6 +34,12 @@ export default function JournalScreen() {
     setJournalDemo(demo);
     if (demo !== 'savefail') reload();
   }, [demo, reload]);
+
+  // Preview builds: add &plan=free|limit|active to show the free reflection limit or MindBridge+.
+  const { plan } = useLocalSearchParams<{ plan?: string }>();
+  useSubscriptionDemo(plan);
+  const gate = useReflectionGate(reflection);
+  const openReflection = () => router.push(gate.access === 'limit' ? '/upgrade/free-limit' : '/journal/reflection');
 
   // Only offer filters for topics the person has used.
   const usedTags = useMemo(() => tagOptions.filter((o) => entries.some((e) => e.tags.includes(o.value))), [entries]);
@@ -83,7 +91,7 @@ export default function JournalScreen() {
           </SelectGroup>
         )}
         {reflection && active === 'all' && (
-          <ReflectionCard reflection={reflection} onPress={() => router.push('/journal/reflection')} />
+          <ReflectionCard reflection={reflection} note={reflectionNote(gate)} onPress={openReflection} />
         )}
         {shown.length === 0 ? (
           <Text color="inkMuted">{`No entries about ${tagLabel[active as JournalTag]} yet.`}</Text>

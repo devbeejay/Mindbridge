@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { studentEmailDomains, type PlanId } from '@/config/subscription';
-import { currentUsage, entitlementsFor, reflectionQuota, type Entitlements, type Quota } from '@/services/entitlements';
+import { currentUsage, entitlementsFor, recordReflectionUse, reflectionQuota, type Entitlements, type Quota } from '@/services/entitlements';
 import {
   createLocalSubscriptionStore,
   paymentProvider as defaultProvider,
@@ -87,10 +87,15 @@ export function createSubscriptionState(store: SubscriptionStore, provider: Paym
       if (!state.subscription) return;
       await set({ subscription: await provider.resume(state.subscription) });
     },
-    /** Count one free-tier reflection. Call when a reflection is made. */
-    recordReflection() {
-      const usage = currentUsage(state.usage, now());
-      return set({ usage: { ...usage, reflections: usage.reflections + 1 } });
+    /**
+     * Count a reflection against the free weekly limit. Free tier only, and
+     * the same reflection (by reflectionKey) counts once a week.
+     */
+    recordReflection(key: string) {
+      if (entitlementsFor(state.subscription, now()).has('unlimitedReflections')) return Promise.resolve();
+      const before = currentUsage(state.usage, now()).reflections;
+      const next = recordReflectionUse(state.usage, key, now());
+      return next.reflections === before ? Promise.resolve() : set({ usage: next });
     },
     /** Placeholder student check: the email ends in a school domain. A real check sends a code. */
     async verifyStudent(email: string): Promise<boolean> {
