@@ -9,6 +9,8 @@ export interface KeyValueStore {
   get<T>(key: string): Promise<T | null>;
   set<T>(key: string, value: T): Promise<void>;
   remove(key: string): Promise<void>;
+  /** Every key saved. Optional so simple stores still fit; data export and deletion need it. */
+  keys?(): Promise<string[]>;
 }
 
 /** On the device (AsyncStorage on native, localStorage on web). */
@@ -28,6 +30,9 @@ export const deviceStore: KeyValueStore = {
   async remove(key: string) {
     await AsyncStorage.removeItem(key);
   },
+  async keys() {
+    return [...(await AsyncStorage.getAllKeys())];
+  },
 };
 
 /** For tests and previews: forgets everything on reload. */
@@ -43,6 +48,9 @@ export function createMemoryStore(): KeyValueStore {
     },
     async remove(key: string) {
       data.delete(key);
+    },
+    async keys() {
+      return [...data.keys()];
     },
   };
 }

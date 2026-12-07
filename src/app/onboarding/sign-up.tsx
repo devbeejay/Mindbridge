@@ -28,7 +28,7 @@ export default function SignUpScreen() {
     try {
       const user: AuthUser =
         provider === 'google' ? await authService.signInWithGoogle() : await authService.signInWithApple();
-      routeAfterAuth(user, complete);
+      await routeAfterAuth(user, complete);
     } catch (e) {
       if (isNetworkError(e)) router.push({ pathname: '/onboarding/no-connection', params: { mode: 'create' } });
       else setError(authErrorMessage(e));

@@ -4,34 +4,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { OnboardingLayout, ScreenTitle } from '@/components/onboarding';
 import { Button, Card, CardDivider, CheckboxIndicator, Note, SwitchIndicator, Text, Touchable } from '@/components/ui';
+import { consentPurposes as purposes } from '@/features/onboarding/consentPurposes';
 import { useOnboarding, type ConsentPurpose } from '@/features/onboarding/OnboardingContext';
 import { minTapTarget, space } from '@/theme';
-
-type Purpose = {
-  key: ConsentPurpose;
-  title: string;
-  body: string;
-  /** Required purposes use a checkbox and must be ticked to continue. */
-  required: boolean;
-};
-
-const purposes: Purpose[] = [
-  { key: 'termsAndPrivacy', title: 'Terms and Privacy Policy', body: 'Required to create your account', required: true },
-  {
-    key: 'storeEntries',
-    title: 'Store my check-ins and journal',
-    // Hosting region is still open (PRD v1.2). Keep this line in step with that decision.
-    body: 'Encrypted. Kept in Nigeria unless you say otherwise',
-    required: true,
-  },
-  {
-    key: 'usageAnalytics',
-    title: 'Share anonymous usage data',
-    body: 'Helps us improve. No names or journal text',
-    required: false,
-  },
-  { key: 'reminders', title: 'Reminders and nudges', body: 'Gentle prompts. Change anytime in Settings', required: false },
-];
 
 /**
  * Figma: Flow 1 / Privacy and consent (NDPA) (346:949). One choice per
