@@ -81,7 +81,7 @@ export default function PaywallScreen() {
           </Text>
         </View>
         <Text accessibilityRole="header" weight="semiBold" style={{ color: t.colors.onPrimary, fontSize: headline, lineHeight: Math.round(headline * 1.25) }}>
-          Go deeper. Recover sooner.
+          Go deeper, at your own pace.
         </Text>
         <Text style={{ color: t.colors.onPrimary }}>{benefitSentence(plusBenefits)}</Text>
       </View>

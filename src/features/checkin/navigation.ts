@@ -22,3 +22,9 @@ export function goHomeThen(path: '/breathe' | '/journal' | '/insights') {
   goHome();
   router.navigate(path);
 }
+
+/** Goes home, then opens one exercise on top of the Breathe tab (so Back lands on the library). */
+export function goHomeThenExercise(id: string) {
+  goHomeThen('/breathe');
+  router.push(`/exercise/${id}`);
+}

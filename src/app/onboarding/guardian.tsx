@@ -45,7 +45,7 @@ export default function GuardianRequestScreen() {
       <HeroBadge icon="shieldBadge" height={96} />
       <ScreenTitle
         title="Ask a parent or guardian"
-        subtitle="We will send them a short message to approve your account. It takes them under a minute."
+        subtitle="We’ll send them a short message to approve your account. It takes them under a minute."
       />
       <View style={{ gap: 14 }}>
         <TextField
@@ -66,7 +66,7 @@ export default function GuardianRequestScreen() {
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="email-address"
-          error={contact.length > 4 && !contactValid ? 'Enter an email address or a phone number with +234.' : undefined}
+          error={contact.length > 4 && !contactValid ? 'Enter an email address, or a phone number like 0803 123 4567.' : undefined}
         />
       </View>
       <Checkbox

@@ -90,7 +90,7 @@ export function StreakCard({
 }) {
   const t = useTheme();
   const title = streak > 0 ? `${streak}-day streak` : 'No streak right now';
-  const sub = streak > 0 ? 'Missed a day? Just start again, no penalty.' : 'A 90-second check-in today starts a new one.';
+  const sub = streak > 0 ? 'Missed a day? Just start again, no penalty.' : 'Check in today to start a new one.';
   const doneCount = week.filter((w) => w.status === 'done').length;
   // Three-letter days don't fit seven across under 360 wide at 16sp; use one letter there.
   const narrow = useWindowDimensions().width < 360;

@@ -50,7 +50,7 @@ export default function LanguageScreen() {
           })}
         </Card>
       </View>
-      <Note icon="info">More Nigerian languages are on the way. We will let you know when they arrive.</Note>
+      <Note icon="info">More Nigerian languages are on the way. We’ll let you know when they arrive.</Note>
     </OnboardingLayout>
   );
 }

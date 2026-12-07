@@ -75,7 +75,7 @@ export default function SignUpScreen() {
               onPress={() => sso('apple')}
             />
             <Button
-              label="Continue with Email"
+              label="Continue with email"
               variant="outline"
               icon={<FlowIcon name="envelope" />}
               disabled={!!busy}

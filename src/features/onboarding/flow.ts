@@ -31,9 +31,9 @@ export function authErrorMessage(err: unknown): string {
     case 'resend-too-soon':
       return 'Please wait a moment before asking for a new code.';
     case 'invalid-phone':
-      return 'Please check the phone number. Include the country code, like +234.';
+      return 'Check the phone number. Use 11 digits, like 0803 123 4567, or start with +234.';
     case 'invalid-email':
-      return 'Please check the email address.';
+      return 'Check the email address. It should look like name@example.com.';
     case 'weak-password':
       return 'Use at least 8 characters for your password.';
     case 'wrong-credentials':
@@ -45,7 +45,7 @@ export function authErrorMessage(err: unknown): string {
     case 'network':
       return 'No connection. Please try again when you are back online.';
     default:
-      return 'Something went wrong. Please try again.';
+      return 'Something went wrong on our side. Try again in a moment.';
   }
 }
 

@@ -48,7 +48,7 @@ export default function AnonymousScreen() {
       <HeroBadge icon="eyeSlash" badge="tint" height={96} />
       <ScreenTitle
         title="Stay anonymous"
-        subtitle="Use MindBridge without telling us who you are. Nobody can see you use it."
+        subtitle="Use MindBridge without telling us who you are. We won&apos;t know your name, email or number."
       />
       <Card padding={4} gap={4}>
         {items.map((item, i) => (

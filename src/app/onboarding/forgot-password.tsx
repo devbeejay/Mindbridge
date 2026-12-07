@@ -38,7 +38,7 @@ export default function ForgotPasswordScreen() {
         footer={
           <>
             <Button label="Back to sign in" onPress={() => router.back()} />
-            <Button label="Send it again" variant="secondary" loading={busy} onPress={send} />
+            <Button label="Resend link" variant="secondary" loading={busy} onPress={send} />
           </>
         }>
         <HeroBadge icon="mail" badge="tint" />

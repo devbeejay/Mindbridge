@@ -7,7 +7,8 @@ import { useIsOffline } from '@/features/sync/SyncContext';
 import { Button, Card, ListRow, Text } from '@/components/ui';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
 import { moodById } from '@/features/checkin/moods';
-import { finishCheckIn, goHome, goHomeThen } from '@/features/checkin/navigation';
+import { finishCheckIn, goHome, goHomeThenExercise } from '@/features/checkin/navigation';
+import { suggestedBreathing } from '@/features/exercises/suggestion';
 import { useFocusOnMount } from '@/features/checkin/useFocusOnMount';
 import { space } from '@/theme';
 
@@ -54,9 +55,9 @@ export default function CheckInSavedScreen() {
       </Text>
       <ListRow
         icon="wind"
-        title="Box breathing, 2 min"
+        title={suggestedBreathing.title}
         subtitle="A gentle option for right now"
-        onPress={() => goHomeThen('/breathe')}
+        onPress={() => goHomeThenExercise(suggestedBreathing.id)}
       />
     </CheckInLayout>
   );

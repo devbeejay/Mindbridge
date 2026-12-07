@@ -50,7 +50,7 @@ export default function SignOutScreen() {
             loadingLabel="Signing out…"
             onPress={confirm}
           />
-          <Button variant="text" label="Cancel" onPress={backToProfile} style={styles.center} />
+          <Button variant="text" label="Stay signed in" onPress={backToProfile} style={styles.center} />
         </>
       }>
       <HeroBadge icon={<AccountIcon name="signOut" color={t.colors.green700} size={32} />} badge="tint" />
@@ -65,7 +65,7 @@ export default function SignOutScreen() {
       {anonymous ? (
         <>
           <Note icon="alert" tone="danger">
-            Your check-ins and journal will be removed from this phone and cannot be brought back.
+            Your check-ins and journal will be removed from this phone and can’t be brought back.
           </Note>
           <Button variant="secondary" label="Export my data first" onPress={() => router.push('/account/export')} />
         </>

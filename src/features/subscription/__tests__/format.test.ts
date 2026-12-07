@@ -17,7 +17,7 @@ describe('subscription formatting', () => {
   });
 
   it('formats dates and countdowns', () => {
-    expect(formatDate(new Date(2026, 10, 18).toISOString())).toBe('Nov 18, 2026');
+    expect(formatDate(new Date(2026, 10, 18).toISOString())).toBe('18 Nov 2026');
     expect(formatCountdown(29 * 60_000 + 41_000)).toBe('29:41');
     expect(formatCountdown(-5)).toBe('0:00');
   });

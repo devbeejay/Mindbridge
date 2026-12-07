@@ -44,7 +44,7 @@ describe('useReflectionGate', () => {
 
     await rerender({ r: reflection('2026-12-10') });
     expect(result.current.access).toBe('limit');
-    expect(reflectionNote(result.current)).toBe('Free limit reached. See MindBridge+');
+    expect(reflectionNote(result.current)).toBe('You’ve used this week’s free reflections. See MindBridge+');
   });
 
   it('has no limit and no note on MindBridge+', async () => {

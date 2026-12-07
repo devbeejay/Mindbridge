@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Text, Touchable } from '@/components/ui';
 import { moods } from '@/features/checkin/moods';
 import type { MoodId } from '@/services/checkins';
-import { useTheme } from '@/theme';
+import { useTheme, type SpacingKey } from '@/theme';
 
 import { MoodFace } from './MoodFace';
 
@@ -17,6 +18,8 @@ export type MoodPickerProps = {
   /** Line above the faces. */
   hint?: string;
   disabled?: boolean;
+  /** Drop the card frame when the picker sits inside another card (Home). */
+  bare?: boolean;
 };
 
 /**
@@ -32,10 +35,12 @@ export function MoodPicker({
   faceSize,
   hint = 'Tap one to save. Takes 2 seconds.',
   disabled = false,
+  bare = false,
 }: MoodPickerProps) {
   const t = useTheme();
+  const Frame = bare ? BareFrame : Card;
   return (
-    <Card padding={compact ? 3 : 4} gap={3}>
+    <Frame padding={compact ? 3 : 4} gap={3}>
       <Text variant="caption" color="inkMuted">
         {hint}
       </Text>
@@ -67,8 +72,13 @@ export function MoodPicker({
           );
         })}
       </View>
-    </Card>
+    </Frame>
   );
+}
+
+function BareFrame({ children, gap = 3 }: { children: ReactNode; padding?: SpacingKey; gap?: SpacingKey }) {
+  const t = useTheme();
+  return <View style={{ gap: t.spacing[gap] }}>{children}</View>;
 }
 
 const styles = StyleSheet.create({

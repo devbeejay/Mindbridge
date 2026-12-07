@@ -17,7 +17,7 @@ export function OfflineBanner() {
       <Text variant="labelStrong" color="helpInk">
         You are offline
       </Text>
-      {'\n'}Check-ins, journal and exercises still work. We will sync when you are back online.
+      {'\n'}Check-ins, journal and exercises still work. We’ll sync when you’re back online.
     </Note>
   );
 }
@@ -27,7 +27,7 @@ export function syncSummary(s: Pick<ReturnType<typeof useSync>, 'pending' | 'las
   const waiting = s.pending.length;
   const last = s.lastSyncedAt ? `Last synced ${timeAgo(s.lastSyncedAt, now)}` : 'Not synced yet';
   if (s.status === 'syncing') return `Syncing ${itemCount(waiting)}`;
-  if (!waiting) return s.lastSyncedAt ? `${last} · all saved` : 'Everything is saved on this device';
+  if (!waiting) return s.lastSyncedAt ? `${last} · all saved` : 'Everything is saved on this phone';
   return `${last} · ${itemCount(waiting)} waiting`;
 }
 
@@ -66,7 +66,7 @@ export function SavedOfflineTag() {
   if (connectivity.online) return null;
   return (
     <View style={styles.center}>
-      <Tag label="Saved on this device · syncs later" icon={<SyncIcon name="cloud" color={t.colors.green700} size={16} />} />
+      <Tag label="Saved on this phone · syncs later" icon={<SyncIcon name="cloud" color={t.colors.green700} size={16} />} />
     </View>
   );
 }

@@ -37,7 +37,7 @@ export function useReflectionGate(reflection: WeeklyReflection | null, api?: Sub
 /** Allowance line for the reflection card on the free tier; nothing on MindBridge+. */
 export function reflectionNote(gate: ReflectionGate): string | undefined {
   if (!gate.quota || gate.access === 'loading') return undefined;
-  if (gate.access === 'limit') return 'Free limit reached. See MindBridge+';
+  if (gate.access === 'limit') return 'You’ve used this week’s free reflections. See MindBridge+';
   const { remaining, limit } = gate.quota;
   return `${remaining} of ${limit} free reflections left this week`;
 }

@@ -40,7 +40,7 @@ export default function UserTypeScreen() {
       }
       headerRight={<SkipButton onPress={() => finish(null)} />}
       footer={<Button label="Continue" disabled={!selected} onPress={() => finish(selected)} />}>
-      <ScreenTitle title="What best describes you?" subtitle="We'll tailor MindBridge to the rhythms of your day." />
+      <ScreenTitle title="What best describes you?" subtitle="Pick the one that fits you best." />
       <View style={styles.options} accessibilityRole="radiogroup">
         {types.map((t) => (
           <ChoiceCard

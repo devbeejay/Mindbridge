@@ -38,7 +38,7 @@ const slides: Slide[] = [
     artWidth: 260,
     artHeight: 220,
     title: "You don't have to face it alone",
-    body: 'MindBridge understands your emotions and walks with you day or night, whenever you need it.',
+    body: 'Check in, write it out or breathe through it, with support day or night, whenever you need it.',
   },
   {
     key: 'private',
@@ -150,7 +150,7 @@ export default function WelcomeScreen() {
         <View style={[styles.bottom, { paddingHorizontal: layout.margin }]}>
           <ProgressDots count={slides.length} index={index} accessibilityLabel={`Slide ${index + 1} of ${slides.length}`} />
           {isLast ? (
-            <Button label="Get Started" onPress={goNext} />
+            <Button label="Get started" onPress={goNext} />
           ) : (
             <View style={[styles.buttonRow, index > 0 && styles.buttonRowSplit]}>
               {index > 0 && (
