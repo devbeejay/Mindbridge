@@ -9,6 +9,7 @@ import {
   type MoodId,
   type ReminderPrefs,
 } from '@/services/checkins';
+import { onLocalDataChanged } from '@/services/storage/localData';
 
 import { dayKey, streakLength } from './dates';
 
@@ -43,15 +44,22 @@ export function CheckInProvider({ children, store = checkInStore }: { children: 
 
   useEffect(() => {
     let alive = true;
-    Promise.all([store.list(), store.getReminderPrefs()])
-      .then(([list, prefs]) => {
-        if (!alive) return;
-        setCheckIns(list);
-        setReminderPrefs(prefs);
-      })
-      .finally(() => alive && setReady(true));
+    const load = () =>
+      Promise.all([store.list(), store.getReminderPrefs()])
+        .then(([list, prefs]) => {
+          if (!alive) return;
+          setCheckIns(list);
+          setReminderPrefs(prefs);
+        })
+        .finally(() => alive && setReady(true));
+    load();
+    // Read again after sign-out, deletion or restore changes what is on the phone.
+    const unsubscribe = onLocalDataChanged(() => {
+      load().catch(() => {});
+    });
     return () => {
       alive = false;
+      unsubscribe();
     };
   }, [store]);
 

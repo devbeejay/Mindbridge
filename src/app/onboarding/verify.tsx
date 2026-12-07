@@ -39,7 +39,7 @@ export default function VerifyScreen() {
     setError('');
     try {
       const user = await authService.verifyCode(challengeId, value);
-      routeAfterAuth(user, complete);
+      await routeAfterAuth(user, complete);
     } catch (e) {
       if (isNetworkError(e)) {
         router.push({ pathname: '/onboarding/no-connection', params: { mode: 'create', method: 'phone' } });
