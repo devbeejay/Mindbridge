@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 
 import { crisisStore, emptySafetyPlan, type CrisisStore, type SafetyPlan, type TrustedContact } from '@/services/crisis';
+import { onLocalDataChanged } from '@/services/storage/localData';
 
 /**
  * Shared crisis data for every screen (Need help, trusted contact, safety
@@ -36,6 +37,13 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
+
+// Flow 8 wipes and restores saved data: forget what was loaded and read again.
+onLocalDataChanged(() => {
+  loading = null;
+  set({ status: 'loading', contact: null, plan: emptySafetyPlan() });
+  void load();
+});
 
 /** Tests and previews: use another store and forget what was loaded. */
 export function resetCrisisState(next: CrisisStore = crisisStore) {
