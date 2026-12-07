@@ -1,6 +1,6 @@
 export type NotificationPermission = 'granted' | 'denied' | 'undetermined';
 
-/** Asking for and checking notification permission. Scheduling comes with Flow 6. */
+/** Asking for and checking notification permission. Scheduling lives in ./scheduler (Flow 6). */
 export interface NotificationService {
   getPermission(): Promise<NotificationPermission>;
   /** Shows the system prompt if the OS still allows it, otherwise returns the current state. */

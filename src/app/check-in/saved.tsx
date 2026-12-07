@@ -2,6 +2,8 @@ import { Redirect, router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { CheckInLayout, HeroTitle, MoodFace, StreakPill } from '@/components/checkin';
+import { SavedOfflineTag } from '@/components/sync';
+import { useIsOffline } from '@/features/sync/SyncContext';
 import { Button, Card, ListRow, Text } from '@/components/ui';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
 import { moodById } from '@/features/checkin/moods';
@@ -9,10 +11,11 @@ import { finishCheckIn, goHome, goHomeThen } from '@/features/checkin/navigation
 import { useFocusOnMount } from '@/features/checkin/useFocusOnMount';
 import { space } from '@/theme';
 
-/** Figma: Flow 2 / Check-in 1 · Saved (419:1023). */
+/** Figma: Flow 2 / Check-in 1 · Saved (419:1023), and Flow 6 / Check-in 1 · Saved (offline) (464:1076). */
 export default function CheckInSavedScreen() {
   const { today, streak, reminderPrefs, setChangingMood } = useCheckIns();
   const headingRef = useFocusOnMount();
+  const offline = useIsOffline();
   if (!today) return <Redirect href="/" />;
   const mood = moodById[today.mood];
 
@@ -23,7 +26,8 @@ export default function CheckInSavedScreen() {
         <View ref={headingRef} accessible accessibilityRole="header">
           <HeroTitle>{mood.label}. Saved.</HeroTitle>
         </View>
-        {streak > 0 && <StreakPill days={streak} />}
+        {/* Figma shows the offline pill in the streak pill's place. */}
+        {offline ? <SavedOfflineTag /> : streak > 0 && <StreakPill days={streak} />}
         <Button
           variant="text"
           label="Wrong mood? Change it"

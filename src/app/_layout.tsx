@@ -15,6 +15,9 @@ import { WebGlobalStyles } from '@/components/layout/WebGlobalStyles';
 import { CheckInProvider } from '@/features/checkin/CheckInContext';
 import { JournalProvider } from '@/features/journal/JournalContext';
 import { OnboardingProvider } from '@/features/onboarding/OnboardingContext';
+import { ReminderSync } from '@/features/reminders/ReminderSync';
+import { SyncBridge } from '@/features/sync/SyncBridge';
+import { SyncProvider } from '@/features/sync/SyncContext';
 import { deviceStore } from '@/services/storage/keyValueStore';
 import { colors, ThemeProvider } from '@/theme';
 
@@ -38,9 +41,12 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider store={deviceStore}>
+      <SyncProvider>
       <OnboardingProvider>
         <CheckInProvider>
           <JournalProvider>
+          <SyncBridge />
+          <ReminderSync />
           <WebGlobalStyles />
           <StatusBar style="dark" />
           <Stack
@@ -65,6 +71,7 @@ export default function RootLayout() {
           </JournalProvider>
         </CheckInProvider>
       </OnboardingProvider>
+      </SyncProvider>
     </ThemeProvider>
   );
 }

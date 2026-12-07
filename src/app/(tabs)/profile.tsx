@@ -5,9 +5,13 @@ import { StyleSheet, View } from 'react-native';
 import { AccountIcon, type AccountIconName } from '@/components/account/AccountIcon';
 import { Screen } from '@/components/Screen';
 import { MindBridgePlusRow } from '@/components/subscription/MindBridgePlusRow';
+import { SyncIcon, syncSummary } from '@/components/sync';
 import { Card, ListRow, SwitchRow, Tag, Text } from '@/components/ui';
 import { formatLongDate } from '@/features/account/format';
+import { useCheckIns } from '@/features/checkin/CheckInContext';
 import { useOnboarding } from '@/features/onboarding/OnboardingContext';
+import { reminderSummary } from '@/features/reminders/useReminderSettings';
+import { useSync } from '@/features/sync/SyncContext';
 import type { AuthUser } from '@/services/auth';
 import { useTheme, useThemePreference } from '@/theme';
 
@@ -31,6 +35,8 @@ export default function ProfileScreen() {
   const t = useTheme();
   const { mode, setPreference } = useThemePreference();
   const { user, consent } = useOnboarding();
+  const { reminderPrefs } = useCheckIns();
+  const sync = useSync();
   const icon = (name: AccountIconName, color = t.colors.green700) => <AccountIcon name={name} color={color} />;
 
   return (
@@ -50,10 +56,10 @@ export default function ProfileScreen() {
           />
         </Card>
         <ListRow
-          icon="bell"
-          title="Reminders"
-          subtitle="Daily check-in and streak nudge"
-          onPress={() => router.push('/check-in/reminders')}
+          icon={<SyncIcon name="bell" color={t.colors.green700} />}
+          title="Notifications"
+          subtitle={reminderSummary(reminderPrefs)}
+          onPress={() => router.push('/settings/reminders')}
         />
       </Section>
 
@@ -80,6 +86,12 @@ export default function ProfileScreen() {
           title="Privacy choices"
           subtitle={consent ? `Last changed ${formatLongDate(consent.recordedAt)}` : 'What we keep and why'}
           onPress={() => router.push('/account/privacy')}
+        />
+        <ListRow
+          icon={<SyncIcon name="sync" color={t.colors.green700} size={18} />}
+          title="Data and sync"
+          subtitle={syncSummary(sync)}
+          onPress={() => router.push('/settings/data-sync')}
         />
         <ListRow
           icon={icon('download')}
