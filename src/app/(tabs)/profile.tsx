@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AccountIcon, type AccountIconName } from '@/components/account/AccountIcon';
 import { Screen } from '@/components/Screen';
+import { MindBridgePlusRow } from '@/components/subscription/MindBridgePlusRow';
 import { Card, ListRow, SwitchRow, Tag, Text } from '@/components/ui';
 import { formatLongDate } from '@/features/account/format';
 import { useOnboarding } from '@/features/onboarding/OnboardingContext';
@@ -35,6 +36,7 @@ export default function ProfileScreen() {
   return (
     <Screen title="Profile">
       <AccountCard user={user} />
+      <MindBridgePlusRow />
 
       <Section title="Preferences">
         <ListRow icon={icon('globe')} title="Language" subtitle="English" onPress={() => router.push('/account/language')} />
