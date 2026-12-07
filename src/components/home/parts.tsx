@@ -3,7 +3,7 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { MoodFace } from '@/components/checkin';
 import { FlowIcon } from '@/components/icons/FlowIcon';
 import { DayCircle, dayA11y } from '@/components/insights';
-import { Button, Card, Tag, Text, Touchable } from '@/components/ui';
+import { Button, Card, Text, Touchable } from '@/components/ui';
 import { formatTime } from '@/features/checkin/dates';
 import { energyOptions, moodById, sleepOptions, workloadOptions } from '@/features/checkin/moods';
 import { dateOf, weekdayShort, type DayStatus } from '@/features/insights/compute';
@@ -64,7 +64,7 @@ export function WeekStrip({
       accessibilityLabel={`This week. ${line}. Checked in on ${done} of the last 7 days. See your streak`}
       onPress={onPress}
       radius={t.radii.md}
-      style={{ gap: t.spacing[3], paddingVertical: t.spacing[1] }}>
+      style={{ gap: t.spacing[3] }}>
       <View style={[styles.row, { gap: t.spacing[2] }]}>
         <Text variant="labelStrong" style={styles.flex}>
           This week
@@ -119,9 +119,23 @@ export function detailTags(c: CheckIn) {
   ].filter((x): x is string => !!x);
 }
 
+/** Energy, sleep and workload as short label/value pairs for the summary panel. */
+export function detailStats(c: CheckIn) {
+  const d = c.detail;
+  if (!d) return [];
+  return [
+    { label: 'Energy', value: energyOptions.find((o) => o.value === d.energy)?.label },
+    { label: 'Sleep', value: sleepOptions.find((o) => o.value === d.sleep)?.label },
+    { label: 'Workload', value: workloadOptions.find((o) => o.value === d.workload)?.label },
+  ].filter((x): x is { label: string; value: string } => !!x.value);
+}
+
 /**
- * Today's check-in once saved: the mood is the hero, adding detail is the next
- * step, and changing the mood is a quiet correction link.
+ * Today's check-in once saved (redesigned 7 Dec 2026 for even spacing):
+ * - header: mood face, "Feeling good" and the time, with "Change" on the right;
+ * - detail: one quiet panel of three equal columns (no wrapping tags), the
+ *   whole panel opens the detail screen; before detail, one "Add detail" button.
+ * Spacing: 16 between blocks, 12 inside the panel, 4 between a label and its value.
  */
 export function CheckedInSummary({
   checkIn,
@@ -133,45 +147,78 @@ export function CheckedInSummary({
   onDetail: () => void;
 }) {
   const t = useTheme();
-  const tags = detailTags(checkIn);
-  const hasDetail = !!checkIn.detail;
+  const stats = detailStats(checkIn);
+  // Under 360 wide the three columns and "Change" beside the title don't fit:
+  // stack the detail as rows and put "Change" under the time.
+  const narrow = useWindowDimensions().width < 360;
+  const change = (
+    <Button
+      variant="text"
+      label="Change"
+      accessibilityLabel={`Change today's mood. Now ${moodById[checkIn.mood].label}`}
+      onPress={onChange}
+      fullWidth={false}
+      style={narrow ? styles.start : undefined}
+    />
+  );
   return (
-    <View style={{ gap: t.spacing[3] }}>
-      <View style={[styles.row, { gap: t.spacing[3] }]}>
-        <MoodFace mood={checkIn.mood} size={56} />
-        <View style={styles.flex}>
+    <View style={{ gap: t.spacing[4] }}>
+      <View style={[styles.row, narrow && styles.top, { gap: t.spacing[3] }]}>
+        <MoodFace mood={checkIn.mood} size={narrow ? 40 : 48} />
+        <View style={[styles.flex, { gap: t.spacing[0.5] }]}>
           <Text variant="title3" accessibilityRole="header">
             {feeling[checkIn.mood]}
           </Text>
           <Text variant="caption" color="inkMuted">
-            {`Checked in at ${formatTime(checkIn.updatedAt)}`}
+            {/* Short so it stays on one line beside "Change"; the time never breaks. */}
+            {`Today at ${formatTime(checkIn.updatedAt).replace(' ', '\u00a0')}`}
           </Text>
+          {narrow ? change : null}
         </View>
+        {narrow ? null : change}
       </View>
-      {tags.length > 0 && (
-        <View style={[styles.row, styles.wrap, { gap: t.spacing[2] }]}>
-          {tags.map((label) => (
-            <Tag key={label} label={label} tone="neutral" />
-          ))}
-        </View>
-      )}
-      <View style={[styles.row, styles.wrap, { gap: t.spacing[2] }]}>
-        <Button
-          variant={hasDetail ? 'soft' : 'secondary'}
-          label={hasDetail ? 'Edit detail' : 'Add detail'}
-          accessibilityHint={hasDetail ? undefined : 'Energy, sleep and workload. About 20 seconds'}
+
+      {stats.length > 0 ? (
+        <Touchable
+          accessibilityRole="button"
+          accessibilityLabel={`Today's detail: ${detailTags(checkIn).join(', ')}. Edit detail`}
           onPress={onDetail}
-          fullWidth={false}
-          style={styles.grow}
-        />
+          radius={t.radii.md}
+          style={[
+            styles.row,
+            {
+              backgroundColor: t.colors.surfaceSunken,
+              borderRadius: t.radii.md,
+              paddingVertical: t.spacing[3],
+              paddingLeft: t.spacing[4],
+              paddingRight: t.spacing[2],
+              gap: t.spacing[2],
+            },
+          ]}>
+          <View style={[styles.flex, narrow ? { gap: t.spacing[1] } : [styles.row, { gap: t.spacing[2] }]]}>
+            {stats.map((s) => (
+              <View
+                key={s.label}
+                style={narrow ? [styles.row, styles.between, { gap: t.spacing[2] }] : [styles.flex, { gap: t.spacing[1] }]}>
+                <Text variant="caption" color="inkMuted" numberOfLines={1}>
+                  {s.label}
+                </Text>
+                <Text variant="labelStrong" numberOfLines={1}>
+                  {s.value}
+                </Text>
+              </View>
+            ))}
+          </View>
+          <FlowIcon name="chevronRight" color={t.colors.inkMuted} size={20} />
+        </Touchable>
+      ) : (
         <Button
-          variant="text"
-          label="Change mood"
-          accessibilityLabel={`Change today's mood. Now ${moodById[checkIn.mood].label}`}
-          onPress={onChange}
-          fullWidth={false}
+          variant="secondary"
+          label="Add detail"
+          accessibilityHint="Energy, sleep and workload. About 20 seconds"
+          onPress={onDetail}
         />
-      </View>
+      )}
     </View>
   );
 }
@@ -219,9 +266,11 @@ export function SectionTitle({ children, sub }: { children: string; sub?: string
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
-  wrap: { flexWrap: 'wrap' },
   flex: { flex: 1 },
-  grow: { flexGrow: 1 },
+  between: { justifyContent: 'space-between' },
+  // Text button under the time: line its label up with the text above.
+  start: { alignSelf: 'flex-start', paddingHorizontal: 0 },
+  top: { alignItems: 'flex-start' },
   week: { flexDirection: 'row', justifyContent: 'space-between' },
   weekDay: { alignItems: 'center', flex: 1 },
   placeholder: { width: 28, height: 28, borderRadius: 14 },

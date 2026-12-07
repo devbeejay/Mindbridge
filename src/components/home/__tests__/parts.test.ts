@@ -1,4 +1,4 @@
-import { detailTags, longDay, weekLine } from '../parts';
+import { detailStats, detailTags, longDay, weekLine } from '../parts';
 import type { CheckIn } from '@/services/checkins';
 
 describe('Today helpers', () => {
@@ -26,5 +26,11 @@ describe('Today helpers', () => {
     } as CheckIn;
     expect(detailTags(c)).toEqual(['Low energy', '5-6h sleep', 'Heavy workload']);
     expect(detailTags({ ...c, detail: undefined })).toEqual([]);
+    expect(detailStats(c)).toEqual([
+      { label: 'Energy', value: 'Low' },
+      { label: 'Sleep', value: '5-6h' },
+      { label: 'Workload', value: 'Heavy' },
+    ]);
+    expect(detailStats({ ...c, detail: undefined })).toEqual([]);
   });
 });
