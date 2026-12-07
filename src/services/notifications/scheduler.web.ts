@@ -22,3 +22,12 @@ export const reminderScheduler: ReminderScheduler = {
 export function onReminderTap(_open: (url: string) => void) {
   return () => {};
 }
+
+/** Device test tools are hidden on web. */
+export async function scheduleTestReminder(_seconds: number) {}
+
+export type ScheduledSummary = { id: string; title: string; when: string };
+
+export async function listScheduled(): Promise<ScheduledSummary[]> {
+  return scheduled.map((r) => ({ id: r.id, title: r.title, when: JSON.stringify(r.trigger) }));
+}

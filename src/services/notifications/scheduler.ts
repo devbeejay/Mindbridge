@@ -5,6 +5,8 @@ import { Platform } from 'react-native';
 import { REMINDER_ID_PREFIX, type PlannedReminder, type ReminderScheduler } from '@/services/reminders';
 
 const CHANNEL_ID = 'reminders';
+/** Test reminders from the device test tools. Kept apart so re-planning never cancels them. */
+const TEST_ID_PREFIX = 'mbtest.';
 
 let setUp: Promise<void> | null = null;
 
@@ -80,7 +82,8 @@ export const reminderScheduler: ReminderScheduler = {
 export function onReminderTap(open: (url: string) => void) {
   const handle = (r: Notifications.NotificationResponse | null) => {
     const url = r?.notification.request.content.data?.url;
-    if (typeof url === 'string' && r?.notification.request.identifier.startsWith(REMINDER_ID_PREFIX)) open(url);
+    const id = r?.notification.request.identifier ?? '';
+    if (typeof url === 'string' && (id.startsWith(REMINDER_ID_PREFIX) || id.startsWith(TEST_ID_PREFIX))) open(url);
   };
   // Cold start: the tap that launched the app.
   Notifications.getLastNotificationResponseAsync().then((r) => {
@@ -89,4 +92,44 @@ export function onReminderTap(open: (url: string) => void) {
   });
   const sub = Notifications.addNotificationResponseReceivedListener(handle);
   return () => sub.remove();
+}
+
+/** Device test tools only: a one-off reminder in `seconds`, on the same channel as real ones. Tapping it opens Notifications settings. */
+export async function scheduleTestReminder(seconds: number) {
+  await ensureSetUp();
+  await Notifications.scheduleNotificationAsync({
+    identifier: `${TEST_ID_PREFIX}${Date.now()}`,
+    content: {
+      title: 'Test reminder',
+      body: `Scheduled ${seconds < 60 ? `${seconds} seconds` : `${Math.round(seconds / 60)} minutes`} ago. Tap to open notification settings.`,
+      data: { url: '/settings/reminders' },
+      sound: false,
+    },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds, channelId: CHANNEL_ID },
+  });
+}
+
+export type ScheduledSummary = { id: string; title: string; when: string };
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const pad = (n: number) => String(n).padStart(2, '0');
+
+function describeTrigger(trigger: unknown): string {
+  const t = (trigger ?? {}) as Record<string, unknown>;
+  if (typeof t.hour === 'number' && typeof t.minute === 'number') {
+    const time = `${pad(t.hour)}:${pad(t.minute)}`;
+    return typeof t.weekday === 'number' ? `Every ${WEEKDAYS[(t.weekday - 1 + 7) % 7]} at ${time}` : `Every day at ${time}`;
+  }
+  const at = typeof t.value === 'number' ? t.value : typeof t.date === 'number' ? t.date : null;
+  if (at != null) return new Date(at).toLocaleString();
+  if (typeof t.seconds === 'number') return `In ${t.seconds} s`;
+  return JSON.stringify(t);
+}
+
+/** Device test tools only: what the phone itself has scheduled for MindBridge right now. */
+export async function listScheduled(): Promise<ScheduledSummary[]> {
+  const all = await Notifications.getAllScheduledNotificationsAsync();
+  return all
+    .filter((n) => n.identifier.startsWith(REMINDER_ID_PREFIX) || n.identifier.startsWith(TEST_ID_PREFIX))
+    .map((n) => ({ id: n.identifier, title: n.content.title ?? '', when: describeTrigger(n.trigger) }));
 }
