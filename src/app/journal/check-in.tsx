@@ -2,10 +2,12 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { CheckInLayout, HeroTitle } from '@/components/checkin';
+import { CrisisIcon } from '@/components/crisis';
 import { FlowIcon } from '@/components/icons/FlowIcon';
 import { Button, ListRow, Note, Text } from '@/components/ui';
 import { goHomeThen } from '@/features/checkin/navigation';
 import { useFocusOnMount } from '@/features/checkin/useFocusOnMount';
+import { planItemCount, useCrisis } from '@/features/crisis/useCrisis';
 import { useTheme } from '@/theme';
 
 /**
@@ -18,12 +20,13 @@ import { useTheme } from '@/theme';
  * review this copy and the keyword list (src/services/safety/keywords.ts)
  * before launch (PRD v1.2 section 8).
  *
- * TODO: add "Open my safety plan" once the offline safety plan is built.
+ * Offers the offline safety plan (or making one) as well as Need help.
  */
 export default function JournalSafetyCheckIn() {
   const t = useTheme();
   const headingRef = useFocusOnMount();
   const done = () => goHomeThen('/journal');
+  const hasPlan = planItemCount(useCrisis().plan) > 0;
 
   return (
     <CheckInLayout>
@@ -39,6 +42,12 @@ export default function JournalSafetyCheckIn() {
         </Text>
       </View>
       <ListRow icon="heart" tone="help" title="Need help now" subtitle="Talk to someone. Free, any time." onPress={() => router.push('/need-help')} />
+      <ListRow
+        icon={<CrisisIcon name="plan" color={t.colors.green700} size={t.sizes.iconSm} />}
+        title={hasPlan ? 'Open my safety plan' : 'Make a safety plan'}
+        subtitle={hasPlan ? 'The steps you wrote for times like this' : 'A few steps for hard moments. Works offline'}
+        onPress={() => router.push('/crisis/safety-plan')}
+      />
       <ListRow icon="wind" title="Breathe for 1 minute" subtitle="Slow your body down first" onPress={() => goHomeThen('/breathe')} />
       <Note icon="lock" tone="neutral">
         Your entry is saved and private. Nobody has been told about it.
