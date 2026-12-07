@@ -12,8 +12,7 @@ const newestFirst = (a: JournalEntry, b: JournalEntry) => (a.createdAt < b.creat
  * Journal entries kept on the device as one JSON list. A year of daily
  * entries is a few hundred KB, fine for AsyncStorage.
  *
- * TODO before launch (PRD v1.2 "private encrypted storage"): move to an
- * encrypted store. Only this file and keyValueStore.ts change.
+ * Encrypted at rest on the phone by deviceStore (see storage/encryptedStore.ts).
  */
 export function createLocalJournalStore(kv: KeyValueStore): JournalStore {
   const read = async () => (await kv.get<JournalEntry[]>(ENTRIES_KEY)) ?? [];

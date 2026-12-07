@@ -7,8 +7,7 @@ const PLAN_KEY = 'mindbridge.crisis.safetyPlan.v1';
 
 /**
  * Trusted contact and safety plan, saved on the device only, so both work
- * with no connection. TODO before launch: move to the encrypted store with
- * the journal (only keyValueStore.ts changes).
+ * with no connection. Encrypted at rest by deviceStore, like the journal.
  */
 export function createLocalCrisisStore(kv: KeyValueStore): CrisisStore {
   return {

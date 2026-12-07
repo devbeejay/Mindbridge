@@ -47,7 +47,7 @@ const slides: Slide[] = [
     artWidth: 260,
     artHeight: 220,
     title: 'Your story stays yours',
-    body: 'Encrypted journals and check-ins. We never sell your data, and you can stay completely anonymous.',
+    body: 'Your journal and check-ins are encrypted on this phone. We never sell your data, and you can stay completely anonymous.',
   },
   {
     key: 'companion',

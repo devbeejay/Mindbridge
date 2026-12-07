@@ -14,8 +14,9 @@ export const consentPurposes: Purpose[] = [
   {
     key: 'storeEntries',
     title: 'Store my check-ins and journal',
-    // Hosting region is still open (PRD v1.2). Keep this line in step with that decision.
-    body: 'Encrypted. Kept in Nigeria unless you say otherwise',
+    // Only what is built: encryption on the phone. Add where the server copy is
+    // kept ("Kept in Nigeria") once the hosting region is decided (PRD v1.2).
+    body: 'Encrypted on this phone. Export or delete them any time in Profile',
     required: true,
   },
   {

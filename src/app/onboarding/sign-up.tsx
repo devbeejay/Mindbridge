@@ -13,7 +13,8 @@ import { colors, radius, space } from '@/theme';
 const trustPills: { icon: FlowIconName; label: string }[] = [
   { icon: 'pillShield', label: 'Encrypted' },
   { icon: 'pillEyeOff', label: 'Anonymous' },
-  { icon: 'pillCheck', label: 'NDPA-safe' },
+  // "NDPA-safe" in Figma is a compliance claim that needs legal sign-off first.
+  { icon: 'pillCheck', label: 'Delete any time' },
 ];
 
 /** Figma: Flow 1 / Sign up, "Create your safe space" (107:47360). */
@@ -101,11 +102,12 @@ export default function SignUpScreen() {
               disabled={!!busy}
               onPress={() => router.push('/onboarding/anonymous')}
             />
-            {/* Figma: 12px; raised to the 16sp floor. Links open the policy screens once they exist. */}
+            {/* Figma: 12px; raised to the 16sp floor. Links open the policy screens once they exist.
+                Figma's "Your data never leaves Nigeria" waits on the hosting-region decision. */}
             <Text variant="body4" style={styles.legal}>
               By continuing you agree to our <Text variant="body4" style={styles.legalLink}>Terms</Text> and{' '}
-              <Text variant="body4" style={styles.legalLink}>Privacy Policy</Text>. Your data never leaves Nigeria
-              without your consent.
+              <Text variant="body4" style={styles.legalLink}>Privacy Policy</Text>. Your journal and check-ins
+              are encrypted on this phone.
             </Text>
           </View>
         </View>
