@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlowIcon } from '@/components/icons/FlowIcon';
 import { Overline, SubHeader } from '@/components/journal';
 import { ContentColumn } from '@/components/layout';
-import { Button, Card, Chip, FieldMessage, IconButton, Note, SelectGroup, Text } from '@/components/ui';
+import { Button, Card, Chip, FieldMessage, IconButton, Note, SelectGroup, Text, webFocusRing } from '@/components/ui';
 import { wordCount } from '@/features/journal/format';
 import { newEntryId, useJournal } from '@/features/journal/JournalContext';
 import { nextPrompt, promptById, promptForDay, tagOptions } from '@/features/journal/prompts';
@@ -193,6 +193,7 @@ export default function JournalEntryScreen() {
                 multiline
                 textAlignVertical="top"
                 style={[styles.input, t.text.body, { color: t.colors.ink }]}
+                {...webFocusRing}
               />
               <Text variant="caption" color="inkMuted" accessibilityLiveRegion="polite">
                 {words === 1 ? '1 word' : `${words} words`}
