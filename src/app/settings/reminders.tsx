@@ -5,6 +5,7 @@ import { Overline } from '@/components/journal';
 import { SettingsLayout, SyncIcon } from '@/components/sync';
 import { Card, CardDivider, Chip, ListRow, Note, SelectGroup, SwitchRow, Text } from '@/components/ui';
 import { formatClock } from '@/features/checkin/dates';
+import { DEVICE_TEST_TOOLS, DeviceTestTools } from '@/features/reminders/DeviceTestTools';
 import { quietHoursLabel, useReminderSettings } from '@/features/reminders/useReminderSettings';
 import { inQuietHours, outsideQuietHours } from '@/services/reminders';
 import { useTheme } from '@/theme';
@@ -119,6 +120,8 @@ export default function ReminderSettingsScreen() {
       <Note icon={<SyncIcon name="bell" color={t.colors.green700} />}>
         Reminders are scheduled on this phone, so they also arrive when you are offline.
       </Note>
+
+      {DEVICE_TEST_TOOLS ? <DeviceTestTools /> : null}
     </SettingsLayout>
   );
 }

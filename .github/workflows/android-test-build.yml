@@ -1,0 +1,68 @@
+# Builds an installable Android APK for testing on a real phone.
+# No Expo account needed: the native project is generated with `expo prebuild`
+# and built with Gradle on GitHub's runner. The APK is signed with the debug key,
+# so it is for testing only, never for the Play Store.
+# Download it from the run's "Artifacts" section.
+name: Android test build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - app.json
+      - eas.json
+      - package.json
+      - package-lock.json
+      - assets/images/**
+      - .github/workflows/android-test-build.yml
+
+concurrency:
+  group: android-test-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CI: 1
+      # Shows the device test tools on Profile > Notifications.
+      EXPO_PUBLIC_DEVICE_TEST: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build the APK
+        working-directory: android
+        # Real phones only (ARM), which roughly halves the build time.
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Name the APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk "out/mindbridge-test-${GITHUB_SHA::7}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mindbridge-android-test-${{ github.sha }}
+          path: out/*.apk
+          retention-days: 30
