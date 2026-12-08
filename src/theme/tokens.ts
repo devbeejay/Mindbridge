@@ -25,6 +25,8 @@ export type ThemeColors = {
   greenSoft: string;
   mint: string;
   cream: string;
+  /** Soft blue tint for calming suggestions on Today (breathing). */
+  calm: string;
   // Neutrals
   ink: string;
   inkMuted: string;
@@ -67,6 +69,7 @@ export const lightColors: ThemeColors = {
   greenSoft: '#EDF6F1',
   mint: '#BFFEE2',
   cream: '#F1EFE8',
+  calm: '#E3EEF6',
 
   ink: '#0B1F22',
   inkMuted: '#5F6B72',

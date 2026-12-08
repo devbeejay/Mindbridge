@@ -30,6 +30,10 @@ export type ButtonVariant =
   | 'dangerOutline'
   /** Tertiary links ("Wrong mood? Change it"). Underlined, no fill. */
   | 'text'
+  /** Main action inside a dark (highlight) card: mint fill, pine text. */
+  | 'onDark'
+  /** Text link inside a dark (highlight) card: mint, underlined. */
+  | 'textOnDark'
   /** @deprecated Use "neutral". */
   | 'outline';
 
@@ -87,6 +91,10 @@ export function buttonVariantStyle(variant: ButtonVariant, t: Theme): VariantSty
       return { bg: c.surface, border: c.danger, borderWidth: t.sizes.strokeStrong, text: c.danger };
     case 'text':
       return { bg: 'transparent', text: c.green700 };
+    case 'onDark':
+      return { bg: c.mint, text: c.pine };
+    case 'textOnDark':
+      return { bg: 'transparent', text: c.mint };
   }
 }
 
@@ -111,7 +119,8 @@ export function Button({
 }: ButtonProps) {
   const t = useTheme();
   const v = buttonVariantStyle(variant, t);
-  const isText = variant === 'text';
+  const isText = variant === 'text' || variant === 'textOnDark';
+  const onDark = variant === 'onDark' || variant === 'textOnDark';
   const isDisabled = !!disabled || loading;
   const showSpinner = useDelayedFlag(loading, t.motion.spinnerDelay);
   const stretch = fullWidth ?? !isText;
@@ -125,6 +134,7 @@ export function Button({
       disabled={isDisabled}
       radius={t.radii.full}
       pressedOverlay={!v.pressedBg && !isText}
+      onDark={onDark}
       style={({ pressed }) => [
         styles.base,
         {

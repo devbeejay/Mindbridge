@@ -7,7 +7,7 @@ import { MoodPicker } from '@/components/checkin';
 import { CheckedInSummary, longDay, PromptCard, SectionTitle, WeekStrip } from '@/components/home/parts';
 import { OfflineBanner, SyncFootnote } from '@/components/sync';
 import { ContentColumn } from '@/components/layout';
-import { Card, CardDivider, GetHelpButton, ListRow, Note, Text } from '@/components/ui';
+import { Card, GetHelpButton, ListRow, Note, Text } from '@/components/ui';
 import { useLayout } from '@/hooks/useLayout';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
 import { dayKey, formatTime, greeting } from '@/features/checkin/dates';
@@ -17,7 +17,7 @@ import { dayStatus, lastSevenDays } from '@/features/insights/compute';
 import { useJournal } from '@/features/journal/JournalContext';
 import { promptForDay } from '@/features/journal/prompts';
 import type { MoodId } from '@/services/checkins';
-import { colors, fontFamily, scaleHeading, space } from '@/theme';
+import { colors, fontFamily, scaleHeading, space, useTheme } from '@/theme';
 
 /**
  * Today tab: the daily loop in one place. Based on Figma Flow 2 ("Home ·
@@ -35,6 +35,7 @@ export default function TodayScreen() {
   const { ready, today, streak, checkIns, saveMood, changingMood, setChangingMood } = useCheckIns();
   const { entries } = useJournal();
   const layout = useLayout();
+  const t = useTheme();
   // Desktop (1280 and up): check-in and suggestions side by side.
   const split = layout.device === 'desktop';
 
@@ -68,10 +69,11 @@ export default function TodayScreen() {
   const faceSize = layout.width < 340 ? 44 : layout.device === 'mobile' ? 52 : 60;
 
   const checkIn = (
-    <Card gap={4}>
+    // The one dark (highlight) card on the screen: the check-in is the main thing to do here.
+    <Card variant="highlight" gap={4}>
       {showPicker && (
         <View style={{ gap: space.sm }}>
-          <Text variant="title3" accessibilityRole="header">
+          <Text variant="title3" color="onPrimary" accessibilityRole="header">
             How are you feeling right now?
           </Text>
           <MoodPicker
@@ -80,6 +82,7 @@ export default function TodayScreen() {
             compact={layout.width < 340}
             faceSize={faceSize}
             bare
+            onDark
           />
           {today && (
             <Note icon="checkGreen" tone="success" actionLabel="Add detail" onPress={() => router.push('/check-in/detail')}>
@@ -90,13 +93,24 @@ export default function TodayScreen() {
       )}
 
       {ready && today && !changingMood && (
-        <CheckedInSummary checkIn={today} onChange={() => setChangingMood(true)} onDetail={() => router.push('/check-in/detail')} />
+        <CheckedInSummary
+          checkIn={today}
+          onChange={() => setChangingMood(true)}
+          onDetail={() => router.push('/check-in/detail')}
+          onDark
+        />
       )}
 
       {ready && checkIns.length > 0 && (
         <>
-          <CardDivider />
-          <WeekStrip week={week} streak={streak} checkedInToday={!!today} onPress={() => router.push('/insights/streak')} />
+          <View style={[styles.rule, { backgroundColor: t.colors.onDarkMuted }]} />
+          <WeekStrip
+            week={week}
+            streak={streak}
+            checkedInToday={!!today}
+            onPress={() => router.push('/insights/streak')}
+            onDark
+          />
         </>
       )}
     </Card>
@@ -105,6 +119,7 @@ export default function TodayScreen() {
   const breathing = (
     <ListRow
       icon="wind"
+      tone="calm"
       title={suggestedBreathing.title}
       subtitle="A gentle reset for right now"
       onPress={() => router.push(`/exercise/${suggestedBreathing.id}`)}
@@ -120,6 +135,7 @@ export default function TodayScreen() {
           {breathing}
           <ListRow
             icon="book"
+            tone="fresh"
             title="Write it out"
             subtitle="Private, just for you"
             onPress={() => router.push('/journal/entry?prompt=0')}
@@ -129,7 +145,7 @@ export default function TodayScreen() {
         <>
           <SectionTitle>For you today</SectionTitle>
           {wroteToday ? (
-            <ListRow icon="book" title="You wrote today" subtitle="Read it, or add another entry" onPress={() => router.navigate('/journal')} />
+            <ListRow icon="book" tone="fresh" title="You wrote today" subtitle="Read it, or add another entry" onPress={() => router.navigate('/journal')} />
           ) : (
             <PromptCard prompt={prompt.text} onWrite={() => router.push(`/journal/entry?promptId=${prompt.id}`)} />
           )}
@@ -196,6 +212,7 @@ const styles = StyleSheet.create({
   headerText: { flexShrink: 1 },
   greeting: { flexShrink: 1, fontFamily: fontFamily.bold, color: colors.text },
   section: { gap: space.sm },
+  rule: { height: 1, opacity: 0.35 },
   split: { flexDirection: 'row', alignItems: 'flex-start' },
   main: { flex: 3, minWidth: 0 },
   aside: { flex: 2, minWidth: 0 },
