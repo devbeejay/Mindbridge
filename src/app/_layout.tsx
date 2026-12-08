@@ -18,7 +18,7 @@ import { OnboardingProvider } from '@/features/onboarding/OnboardingContext';
 import { ReminderSync } from '@/features/reminders/ReminderSync';
 import { SyncBridge } from '@/features/sync/SyncBridge';
 import { SyncProvider } from '@/features/sync/SyncContext';
-import { deviceStore } from '@/services/storage/keyValueStore';
+import { deviceStore, encryptExistingDeviceData } from '@/services/storage/keyValueStore';
 import { colors, ThemeProvider } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -36,6 +36,12 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
+
+  // Data saved by versions before on-phone encryption is sealed once here
+  // (reads also seal it as they go, so nothing waits on this).
+  useEffect(() => {
+    encryptExistingDeviceData().catch((error) => console.warn('Could not encrypt saved data yet', error));
+  }, []);
 
   if (!ready) return null;
 

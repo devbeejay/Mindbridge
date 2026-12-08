@@ -47,7 +47,7 @@ export default function ConsentScreen() {
       }>
       <ScreenTitle
         title="Your data, your call"
-        subtitle="MindBridge follows the Nigeria Data Protection Act. Here is what we keep and why."
+        subtitle="Here’s what we keep and why. You can change the optional ones any time in Profile."
       />
       <Card padding={0}>
         {purposes.map((p, i) => (
