@@ -31,7 +31,9 @@ export default function AddDetailScreen() {
     setSaving(true);
     const note = detail.note?.trim();
     await saveDetail({ ...detail, note: note ? note : undefined, topics: topics.length ? topics : undefined });
-    router.replace('/check-in/detail-saved');
+    // Back to Today, with the confirmation popping up over it.
+    goHome();
+    router.push('/check-in/detail-saved');
   };
 
   return (

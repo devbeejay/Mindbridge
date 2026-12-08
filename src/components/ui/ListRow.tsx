@@ -8,14 +8,17 @@ import { cardColors } from './Card';
 import { renderIcon, Touchable, type IconSlot } from './primitives';
 import { Text } from './Text';
 
-export type ListRowTone = 'default' | 'help' | 'locked';
+export type ListRowTone = 'default' | 'help' | 'locked' | 'fresh' | 'calm';
 
 export type ListRowProps = {
   icon: IconSlot;
   title: string;
   subtitle?: string;
   onPress?: () => void;
-  /** help = amber crisis entry point; locked = not available yet, shows a lock and why. */
+  /**
+   * help = amber crisis entry point; locked = not available yet, shows a lock and why.
+   * fresh (green-100) and calm (soft blue) are tinted suggestion cards on Today.
+   */
   tone?: ListRowTone;
   /** What sits at the end. Defaults to a chevron when the row is tappable. */
   trailing?: ReactNode;
@@ -29,8 +32,13 @@ export function ListRow({ icon, title, subtitle, onPress, tone = 'default', trai
   const t = useTheme();
   const c = t.colors;
   const locked = tone === 'locked';
-  const col = locked ? { bg: c.disabledBg, border: c.border } : cardColors(tone === 'help' ? 'help' : 'outlined', t);
-  const discBg = tone === 'help' ? c.surface : locked ? c.surface : c.greenSoft;
+  const tint = tone === 'fresh' ? c.green100 : tone === 'calm' ? c.calm : null;
+  const col = locked
+    ? { bg: c.disabledBg, border: c.border }
+    : tint
+      ? { bg: tint, border: t.mode === 'highContrast' ? c.border : tint }
+      : cardColors(tone === 'help' ? 'help' : 'outlined', t);
+  const discBg = tone === 'help' || locked || tint ? c.surface : c.greenSoft;
   const iconColor = tone === 'help' ? c.helpIcon : locked ? c.inkMuted : c.green700;
   const label = [title, locked ? 'Locked' : null, subtitle].filter(Boolean).join('. ');
 

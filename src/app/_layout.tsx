@@ -66,7 +66,10 @@ export default function RootLayout() {
             <Stack.Screen name="check-in/saved" />
             <Stack.Screen name="check-in/rough-day" />
             <Stack.Screen name="check-in/detail" />
-            <Stack.Screen name="check-in/detail-saved" />
+            <Stack.Screen
+              name="check-in/detail-saved"
+              options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
+            />
             <Stack.Screen name="check-in/reminders" />
             <Stack.Screen name="journal/entry" />
             <Stack.Screen name="journal/check-in" />

@@ -1,11 +1,12 @@
 import { forwardRef, useId, useState, type ReactNode } from 'react';
-import { Platform, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
+import { StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
 import { useTheme } from '@/theme';
 
 import { FieldMessage } from './FieldMessage';
 import { renderIcon, type IconSlot } from './primitives';
 import { Text } from './Text';
+import { webFocusRing } from './webFocusRing';
 
 export type TextFieldProps = Omit<TextInputProps, 'editable'> & {
   /** Visible label above the field. Never rely on a placeholder as the only label. */
@@ -113,9 +114,6 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
     </View>
   );
 });
-
-/** Web: tells the global focus-ring rule that the box shows focus instead. */
-const webFocusRing = Platform.OS === 'web' ? ({ dataSet: { focusring: 'box' } } as object) : {};
 
 const styles = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'center' },

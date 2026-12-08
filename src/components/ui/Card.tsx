@@ -5,12 +5,13 @@ import { useTheme, type SpacingKey, type Theme } from '@/theme';
 
 import { Touchable } from './primitives';
 
-export type CardVariant = 'outlined' | 'sunken' | 'highlight' | 'help';
+export type CardVariant = 'outlined' | 'sunken' | 'highlight' | 'help' | 'fresh';
 
 export type CardProps = {
   /**
    * outlined = surface with a 1dp edge (default), sunken = panel,
-   * highlight = pine-800 (one per screen at most), help = amber "Need help" card.
+   * highlight = pine-800 (one per screen at most), help = amber "Need help" card,
+   * fresh = green-100 tint for a suggestion (Today's prompt).
    */
   variant?: CardVariant;
   /** Inner padding as a spacing key. Default 4 (16). Use 0 for cards made of rows. */
@@ -33,6 +34,8 @@ export function cardColors(variant: CardVariant, t: Theme) {
       return { bg: c.pine800, border: c.pine800 };
     case 'help':
       return { bg: c.helpBg, border: c.helpBorder };
+    case 'fresh':
+      return { bg: c.green100, border: t.mode === 'highContrast' ? c.border : c.green100 };
     default:
       return { bg: c.surface, border: c.border };
   }

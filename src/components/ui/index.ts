@@ -20,6 +20,7 @@ export type { GetHelpButtonProps } from './GetHelpButton';
 
 // Forms
 export { TextField } from './TextField';
+export { webFocusRing } from './webFocusRing';
 export type { TextFieldProps } from './TextField';
 export { OtpInput, sanitizeCode } from './OtpInput';
 export type { OtpInputProps } from './OtpInput';
