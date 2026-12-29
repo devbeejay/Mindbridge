@@ -22,6 +22,8 @@ export type MoodPickerProps = {
   bare?: boolean;
   /** Light text for a dark (highlight) card. */
   onDark?: boolean;
+  /** Passed to MoodFace: larger eyes and mouth (Today). */
+  featureScale?: number;
 };
 
 /**
@@ -39,6 +41,7 @@ export function MoodPicker({
   disabled = false,
   bare = false,
   onDark = false,
+  featureScale,
 }: MoodPickerProps) {
   const t = useTheme();
   const Frame = bare ? BareFrame : Card;
@@ -68,7 +71,7 @@ export function MoodPicker({
                   paddingVertical: t.spacing[1],
                 },
               ]}>
-              <MoodFace mood={m.id} size={faceSize ?? (compact ? 44 : 52)} selected={isSelected} onDark={onDark} />
+              <MoodFace mood={m.id} size={faceSize ?? (compact ? 44 : 52)} selected={isSelected} onDark={onDark} featureScale={featureScale} />
               <Text
                 variant={isSelected ? 'labelStrong' : 'label'}
                 color={onDark ? 'onPrimary' : undefined}

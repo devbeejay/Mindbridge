@@ -52,6 +52,7 @@ Light is the default theme. High contrast is an added theme for the PRD's high c
 |---|---|---|---|
 | `pine` | #022317 | same | Strong headings, active tab label, immersive screens (breathing player) |
 | `pine-800` | #063E2C | #022317 | Dark highlight cards (streak card), pressed primary button |
+| `pine-raised` | #14513C | #063E2C | Raised panel and rule inside a `pine-800` card (check-in detail, today in the week strip) |
 | `green-700` | #0C5941 | same | Primary buttons, links, secondary button outline, focus ring, chart line |
 | `green-600` | #127455 | #0C5941 | Icon discs on dark cards |
 | `green-100` | #D8F3E6 | same | Good mood, chart area fill |
@@ -153,6 +154,8 @@ Every pair the interface uses, checked with the WCAG 2.1 formula. Text needs 4.5
 | `on-dark` on `pine` | #FFFFFF / #022317 | 16.73:1  | #FFFFFF / #022317 | 16.73:1  | Immersive player text |
 | `on-dark` on `pine-800` | #FFFFFF / #063E2C | 12.12:1  | #FFFFFF / #022317 | 16.73:1  | Text on dark highlight card |
 | `on-dark-muted` on `pine-800` | #A7C9BB / #063E2C | 6.76:1  | #C9E4D8 / #022317 | 12.40:1  | Secondary text on dark card |
+| `on-dark` on `pine-raised` | #FFFFFF / #14513C | 9.24:1  | #FFFFFF / #063E2C | 12.12:1  | Detail values, today's label |
+| `on-dark-muted` on `pine-raised` | #A7C9BB / #14513C | 5.16:1  | #C9E4D8 / #063E2C | 8.98:1  | Detail labels |
 | `mint` on `pine-800` | #BFFEE2 / #063E2C | 10.67:1  | #BFFEE2 / #022317 | 14.73:1  | Active chip / focus ring on dark |
 | `on-danger` on `danger` | #FFFFFF / #B42318 | 6.57:1  | #FFFFFF / #8F1D14 | 8.92:1  | Call emergency services button |
 | `danger` on `surface` | #B42318 / #FFFFFF | 6.57:1  | #8F1D14 / #FFFFFF | 8.92:1  | Danger outline label, error text |

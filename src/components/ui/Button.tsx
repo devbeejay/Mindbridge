@@ -34,6 +34,8 @@ export type ButtonVariant =
   | 'onDark'
   /** Text link inside a dark (highlight) card: mint, underlined. */
   | 'textOnDark'
+  /** Quiet action inside a dark (highlight) card ("Change"): outlined pill. */
+  | 'outlineOnDark'
   /** @deprecated Use "neutral". */
   | 'outline';
 
@@ -95,6 +97,8 @@ export function buttonVariantStyle(variant: ButtonVariant, t: Theme): VariantSty
       return { bg: c.mint, text: c.pine };
     case 'textOnDark':
       return { bg: 'transparent', text: c.mint };
+    case 'outlineOnDark':
+      return { bg: 'transparent', border: c.onDarkMuted, borderWidth: t.sizes.hairline, text: c.onPrimary };
   }
 }
 
@@ -120,7 +124,7 @@ export function Button({
   const t = useTheme();
   const v = buttonVariantStyle(variant, t);
   const isText = variant === 'text' || variant === 'textOnDark';
-  const onDark = variant === 'onDark' || variant === 'textOnDark';
+  const onDark = variant === 'onDark' || variant === 'textOnDark' || variant === 'outlineOnDark';
   const isDisabled = !!disabled || loading;
   const showSpinner = useDelayedFlag(loading, t.motion.spinnerDelay);
   const stretch = fullWidth ?? !isText;
