@@ -10,7 +10,9 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
 
+import { TestVersionBanner } from '@/components/layout/TestVersionBanner';
 import { WebGlobalStyles } from '@/components/layout/WebGlobalStyles';
 import { CheckInProvider } from '@/features/checkin/CheckInContext';
 import { JournalProvider } from '@/features/journal/JournalContext';
@@ -55,6 +57,8 @@ export default function RootLayout() {
           <ReminderSync />
           <WebGlobalStyles />
           <StatusBar style="dark" />
+          <View style={styles.root}>
+          <TestVersionBanner />
           <Stack
             screenOptions={{
               headerShown: false,
@@ -77,6 +81,7 @@ export default function RootLayout() {
             <Stack.Screen name="account" />
             <Stack.Screen name="gallery" />
           </Stack>
+          </View>
           </JournalProvider>
         </CheckInProvider>
       </OnboardingProvider>
@@ -84,3 +89,7 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});
