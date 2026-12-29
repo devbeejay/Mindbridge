@@ -6,7 +6,7 @@ import { AccountIcon, type AccountIconName } from '@/components/account/AccountI
 import { Screen } from '@/components/Screen';
 import { MindBridgePlusRow } from '@/components/subscription/MindBridgePlusRow';
 import { SyncIcon, syncSummary } from '@/components/sync';
-import { Card, ListRow, SwitchRow, Tag, Text } from '@/components/ui';
+import { Card, IconButton, ListRow, SwitchRow, Tag, Text } from '@/components/ui';
 import { formatLongDate } from '@/features/account/format';
 import { useCheckIns } from '@/features/checkin/CheckInContext';
 import { useOnboarding } from '@/features/onboarding/OnboardingContext';
@@ -34,14 +34,14 @@ const METHOD_LABEL: Record<AuthUser['method'], string> = {
 export default function ProfileScreen() {
   const t = useTheme();
   const { mode, setPreference } = useThemePreference();
-  const { user, consent } = useOnboarding();
+  const { user, displayName, consent } = useOnboarding();
   const { reminderPrefs } = useCheckIns();
   const sync = useSync();
   const icon = (name: AccountIconName, color = t.colors.green700) => <AccountIcon name={name} color={color} />;
 
   return (
     <Screen title="Profile">
-      <AccountCard user={user} />
+      <AccountCard user={user} displayName={displayName} />
       <MindBridgePlusRow />
 
       <Section title="Preferences">
@@ -114,10 +114,14 @@ export default function ProfileScreen() {
   );
 }
 
-function AccountCard({ user }: { user: AuthUser | null }) {
+function AccountCard({ user, displayName }: { user: AuthUser | null; displayName: string | null }) {
   const t = useTheme();
-  const name = user?.email ?? user?.phone ?? (user?.isAnonymous ? 'Anonymous' : 'Your account');
-  const initial = user?.isAnonymous || !user ? null : name.charAt(0).toUpperCase();
+  const contact = user?.email ?? user?.phone;
+  const name = displayName ?? contact ?? (user?.isAnonymous ? 'Anonymous' : 'Your account');
+  // Array.from keeps letters outside the basic range whole.
+  const initial = displayName || (user && !user.isAnonymous) ? Array.from(name)[0].toUpperCase() : null;
+  // With a name on top, the line under it says which account this is.
+  const detail = displayName && contact ? contact : user ? METHOD_LABEL[user.method] : 'Not signed in';
   return (
     <Card gap={3}>
       <View style={styles.account}>
@@ -135,9 +139,17 @@ function AccountCard({ user }: { user: AuthUser | null }) {
             {name}
           </Text>
           <Text variant="caption" color="inkMuted">
-            {user ? METHOD_LABEL[user.method] : 'Not signed in'}
+            {detail}
           </Text>
         </View>
+        {user ? (
+          <IconButton
+            icon={<AccountIcon name="pencil" color={t.colors.green700} />}
+            variant="soft"
+            accessibilityLabel="Edit profile"
+            onPress={() => router.push('/account/edit')}
+          />
+        ) : null}
       </View>
       {user?.isAnonymous ? (
         <Tag label="Your data stays on this phone only" tone="neutral" icon="lock" />
