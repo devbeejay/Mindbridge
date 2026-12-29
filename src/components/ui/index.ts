@@ -11,7 +11,7 @@ export type { TextProps, TextVariant } from './Text';
 export { spaceActivates } from './keyboard';
 
 // Actions
-export { Button, buttonVariantStyle } from './Button';
+export { APPLE_BLACK, Button, buttonVariantStyle } from './Button';
 export type { ButtonProps, ButtonSize, ButtonVariant } from './Button';
 export { IconButton } from './IconButton';
 export type { IconButtonProps, IconButtonVariant } from './IconButton';

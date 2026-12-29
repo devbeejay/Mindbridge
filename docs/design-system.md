@@ -358,6 +358,7 @@ All buttons are pills (`radius-full`), 48dp tall (`control-height`), `label` tex
 | Secondary | `surface` | `green-700` | 1.5dp `green-700` | The alternative next to a primary ("Done for now") |
 | Soft | `green-soft` | `green-700` | none | Low-emphasis actions inside cards ("Change contact") |
 | Neutral outline | `surface` | `ink` | 1dp `border-strong` | Sign-in options ("Continue with email") |
+| Apple | `surface` | black (#000000) | 1dp `border-strong` | "Continue with Apple" only. Apple allows only black or white |
 | Danger | `danger` | `on-primary` | none | "Call emergency services (112)" only |
 | Danger outline | `surface` | `danger` | 1.5dp `danger` | Destructive actions ("Delete my account") |
 | Text | none | `green-700`, underlined | none | Tertiary links ("Wrong mood? Change it") |
@@ -472,6 +473,7 @@ Every interactive component has the states below. No state relies on colour alon
 | State | Visual | Notes |
 |---|---|---|
 | Default | As specified per component | |
+| Hover | Primary: fill goes to `green-600`. Apple: `surface-sunken`. | Mouse only (web and desktop). White text stays at 5.75:1. |
 | Pressed | Primary: fill goes to `pine-800`. Other surfaces: an `ink` overlay at 8%. On Android, a bounded ripple (`ink` at 12% on light, white at 24% on green). | Shows within 100ms. No scale or bounce. |
 | Focused | 2dp ring in `green-700` (`mint` on dark), 2dp away from the edge | For keyboards, switch access and TalkBack focus. Never removed. |
 | Selected | `green-700` fill with `on-primary` text and a check, or a 2dp `green-700` ring (mood faces), plus `label-strong` text | Selection is announced ("selected"). |

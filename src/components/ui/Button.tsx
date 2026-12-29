@@ -20,8 +20,8 @@ export type ButtonVariant =
   | 'neutral'
   /** Sign-in: Google / Apple with a dark edge. */
   | 'outlineStrong'
-  /** "Continue with Apple". */
-  | 'dark'
+  /** "Continue with Apple": white with black text, as Apple's guidelines require. */
+  | 'apple'
   /** "Stay anonymous": dashed edge on a light tint. */
   | 'dashed'
   /** "Call emergency services (112)" only. */
@@ -61,6 +61,8 @@ export type ButtonProps = Omit<TouchableProps, 'children' | 'style' | 'state'> &
 
 type VariantStyle = {
   bg: string;
+  /** Mouse hover (web and desktop only). */
+  hoverBg?: string;
   pressedBg?: string;
   border?: string;
   borderWidth?: number;
@@ -68,12 +70,15 @@ type VariantStyle = {
   text: string;
 };
 
+/** Apple only allows pure black or white for its logo and title, so this is not a theme colour. */
+export const APPLE_BLACK = '#000000';
+
 /** Variant colours from the active theme. Exported for tests and the gallery. */
 export function buttonVariantStyle(variant: ButtonVariant, t: Theme): VariantStyle {
   const c = t.colors;
   switch (variant) {
     case 'primary':
-      return { bg: c.green700, pressedBg: c.pine800, text: c.onPrimary };
+      return { bg: c.green700, hoverBg: c.green600, pressedBg: c.pine800, text: c.onPrimary };
     case 'secondary':
       return { bg: c.surface, border: c.green700, borderWidth: t.sizes.strokeStrong, text: c.green700 };
     case 'soft':
@@ -83,8 +88,14 @@ export function buttonVariantStyle(variant: ButtonVariant, t: Theme): VariantSty
       return { bg: c.surface, border: c.borderStrong, borderWidth: t.sizes.hairline, text: c.ink };
     case 'outlineStrong':
       return { bg: c.surface, border: c.pine, borderWidth: t.sizes.hairline, text: c.pine };
-    case 'dark':
-      return { bg: c.ink, pressedBg: c.pine800, text: c.onPrimary };
+    case 'apple':
+      return {
+        bg: c.surface,
+        hoverBg: c.surfaceSunken,
+        border: c.borderStrong,
+        borderWidth: t.sizes.hairline,
+        text: APPLE_BLACK,
+      };
     case 'dashed':
       return { bg: c.greenSoft, border: c.green700, borderWidth: t.sizes.hairline, dashed: true, text: c.pine };
     case 'danger':
@@ -103,8 +114,8 @@ export function buttonVariantStyle(variant: ButtonVariant, t: Theme): VariantSty
 }
 
 /**
- * Pill button. States: default, pressed (primary darkens to pine-800, others
- * get the ink overlay), focused (ring), disabled (disabled-bg + ink-muted, no
+ * Pill button. States: default, hover (primary lightens to green-600), pressed
+ * (primary darkens to pine-800, others get the ink overlay), focused (ring), disabled (disabled-bg + ink-muted, no
  * opacity), loading (spinner + text after 400ms, same size).
  */
 export function Button({
@@ -139,7 +150,7 @@ export function Button({
       radius={t.radii.full}
       pressedOverlay={!v.pressedBg && !isText}
       onDark={onDark}
-      style={({ pressed }) => [
+      style={({ pressed, hovered }) => [
         styles.base,
         {
           minHeight: size === 'lg' ? t.sizes.controlHeightLg : t.sizes.controlHeight,
@@ -151,7 +162,7 @@ export function Button({
         isDisabled && !isText
           ? { backgroundColor: t.colors.disabledBg }
           : {
-              backgroundColor: pressed && v.pressedBg ? v.pressedBg : v.bg,
+              backgroundColor: (pressed && v.pressedBg) || (hovered && v.hoverBg) || v.bg,
               borderColor: v.border,
               borderWidth: v.border ? v.borderWidth : 0,
               borderStyle: v.dashed ? 'dashed' : 'solid',

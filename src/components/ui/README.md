@@ -34,7 +34,7 @@ const useStyles = makeStyles((t) => ({ box: { padding: t.spacing[4], backgroundC
 | Component | Use | Key props |
 |---|---|---|
 | `Text` | All text | `variant` (`title1`, `body`, `label`, `caption`...), `color` (token), `weight` |
-| `Button` | Actions | `variant` (`primary`, `secondary`, `soft`, `neutral`, `outlineStrong`, `dark`, `dashed`, `danger`, `dangerOutline`, `text`), `size` (`md` 48, `lg` 56), `loading`, `loadingLabel`, `icon`, `iconRight`, `fullWidth` |
+| `Button` | Actions | `variant` (`primary`, `secondary`, `soft`, `neutral`, `outlineStrong`, `apple`, `dashed`, `danger`, `dangerOutline`, `text`), `size` (`md` 48, `lg` 56), `loading`, `loadingLabel`, `icon`, `iconRight`, `fullWidth` |
 | `IconButton` | Back, close, play | `icon`, `accessibilityLabel` (required), `variant` (`outline`, `ghost`, `soft`) |
 | `GetHelpButton` | Crisis entry, every main screen | `floating`, `onPress` (defaults to the offline Need help route) |
 | `TextField` | Labelled input | `label`, `helperText`, `error`, `icon`, `trailing`, `required`, `disabled`, `multiline` |
