@@ -7,8 +7,7 @@ import { Text } from './Text';
 
 /**
  * Variants from Figma "Components" (377:834), Flow 1 sign-up, and the design
- * system's button table. One job each; never two primary buttons on a screen,
- * except the Google and Apple pair on Sign up.
+ * system's button table. One job each; never two primary buttons on a screen.
  */
 export type ButtonVariant =
   /** The one main action per screen. */
@@ -21,6 +20,8 @@ export type ButtonVariant =
   | 'neutral'
   /** Sign-in: Google / Apple with a dark edge. */
   | 'outlineStrong'
+  /** "Continue with Apple": white with black text, as Apple's guidelines require. */
+  | 'apple'
   /** "Stay anonymous": dashed edge on a light tint. */
   | 'dashed'
   /** "Call emergency services (112)" only. */
@@ -69,6 +70,9 @@ type VariantStyle = {
   text: string;
 };
 
+/** Apple only allows pure black or white for its logo and title, so this is not a theme colour. */
+export const APPLE_BLACK = '#000000';
+
 /** Variant colours from the active theme. Exported for tests and the gallery. */
 export function buttonVariantStyle(variant: ButtonVariant, t: Theme): VariantStyle {
   const c = t.colors;
@@ -84,6 +88,14 @@ export function buttonVariantStyle(variant: ButtonVariant, t: Theme): VariantSty
       return { bg: c.surface, border: c.borderStrong, borderWidth: t.sizes.hairline, text: c.ink };
     case 'outlineStrong':
       return { bg: c.surface, border: c.pine, borderWidth: t.sizes.hairline, text: c.pine };
+    case 'apple':
+      return {
+        bg: c.surface,
+        hoverBg: c.surfaceSunken,
+        border: c.borderStrong,
+        borderWidth: t.sizes.hairline,
+        text: APPLE_BLACK,
+      };
     case 'dashed':
       return { bg: c.greenSoft, border: c.green700, borderWidth: t.sizes.hairline, dashed: true, text: c.pine };
     case 'danger':
@@ -102,8 +114,8 @@ export function buttonVariantStyle(variant: ButtonVariant, t: Theme): VariantSty
 }
 
 /**
- * Pill button. States: default, hover (primary lightens to green-600), pressed (primary darkens to pine-800, others
- * get the ink overlay), focused (ring), disabled (disabled-bg + ink-muted, no
+ * Pill button. States: default, hover (primary lightens to green-600), pressed
+ * (primary darkens to pine-800, others get the ink overlay), focused (ring), disabled (disabled-bg + ink-muted, no
  * opacity), loading (spinner + text after 400ms, same size).
  */
 export function Button({

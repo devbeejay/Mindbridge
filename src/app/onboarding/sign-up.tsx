@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { FlowIcon, type FlowIconName } from '@/components/icons/FlowIcon';
 import { OnboardingLayout, ScreenTitle, Wordmark } from '@/components/onboarding';
-import { Button, Divider, InlineError, ListRow, Text } from '@/components/ui';
+import { APPLE_BLACK, Button, Divider, InlineError, ListRow, Text } from '@/components/ui';
 import { useOnboarding } from '@/features/onboarding/OnboardingContext';
 import { authErrorMessage, isNetworkError, routeAfterAuth } from '@/features/onboarding/flow';
 import { storageClaims } from '@/features/onboarding/storageClaims';
@@ -25,7 +25,8 @@ const promises: { icon: FlowIconName; label: string }[] = [
  * Figma: Flow 1 / Sign up, "Create your safe space" (107:47360), redesigned
  * 7 Dec 2026 at Roseline's request:
  * - the three trust pills became one calm panel of plain promises (no wrapping pills);
- * - Google and Apple stay full width, both in the primary green (29 Dec 2026); email and phone share one row, same style;
+ * - Google and Apple stay full width; Apple is white (29 Dec 2026), as its guidelines allow only black or white;
+ * - email and phone share one row, same style;
  * - "Stay anonymous" is a card that says what it means, not a fifth button;
  * - signing in is a quiet link pinned at the bottom, like Sign in's "Create account".
  */
@@ -101,7 +102,8 @@ export default function SignUpScreen() {
         />
         <Button
           label="Continue with Apple"
-          icon={<FlowIcon name="apple" />}
+          variant="apple"
+          icon={<FlowIcon name="apple" color={APPLE_BLACK} />}
           loading={busy === 'apple'}
           disabled={!!busy}
           onPress={() => sso('apple')}

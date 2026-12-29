@@ -37,13 +37,19 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: "Change today's mood" })).toBeOnTheScreen();
   });
 
-  it('lightens the primary green on hover and never uses black', () => {
+  it('lightens the primary green on hover', () => {
     const c = themes.light.colors;
     expect(buttonVariantStyle('primary', themes.light)).toMatchObject({
       bg: c.green700,
       hoverBg: c.green600,
       pressedBg: c.pine800,
     });
+  });
+
+  it('keeps the Apple button white with black text in both themes', () => {
+    for (const theme of Object.values(themes)) {
+      expect(buttonVariantStyle('apple', theme)).toMatchObject({ bg: '#FFFFFF', text: '#000000' });
+    }
   });
 
   it('has colours for every variant in both themes', () => {
@@ -53,6 +59,7 @@ describe('Button', () => {
       'soft',
       'neutral',
       'outlineStrong',
+      'apple',
       'dashed',
       'danger',
       'dangerOutline',
