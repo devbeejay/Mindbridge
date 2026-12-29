@@ -1,4 +1,5 @@
 import type { ConsentPurpose } from './OnboardingContext';
+import { storageClaims } from './storageClaims';
 
 export type Purpose = {
   key: ConsentPurpose;
@@ -14,9 +15,9 @@ export const consentPurposes: Purpose[] = [
   {
     key: 'storeEntries',
     title: 'Store my check-ins and journal',
-    // Only what is built: encryption on the phone. Add where the server copy is
-    // kept ("Kept in Nigeria") once the hosting region is decided (PRD v1.2).
-    body: 'Encrypted on this phone. Export or delete them any time in Profile',
+    // Only what is built: encryption on the phone (not in a browser). Add where the
+    // server copy is kept ("Kept in Nigeria") once the hosting region is decided (PRD v1.2).
+    body: storageClaims().consent,
     required: true,
   },
   {

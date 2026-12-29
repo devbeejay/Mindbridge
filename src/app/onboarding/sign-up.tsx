@@ -7,6 +7,7 @@ import { OnboardingLayout, ScreenTitle, Wordmark } from '@/components/onboarding
 import { Button, Divider, InlineError, ListRow, Text } from '@/components/ui';
 import { useOnboarding } from '@/features/onboarding/OnboardingContext';
 import { authErrorMessage, isNetworkError, routeAfterAuth } from '@/features/onboarding/flow';
+import { storageClaims } from '@/features/onboarding/storageClaims';
 import { authService, type AuthUser } from '@/services/auth';
 import { minTapTarget, space, useTheme } from '@/theme';
 
@@ -15,7 +16,7 @@ import { minTapTarget, space, useTheme } from '@/theme';
  * never leaves Nigeria" wait on legal sign-off and the hosting-region decision.
  */
 const promises: { icon: FlowIconName; label: string }[] = [
-  { icon: 'pillShield', label: 'Encrypted on this phone' },
+  { icon: 'pillShield', label: storageClaims().pill },
   { icon: 'pillEyeOff', label: 'Anonymous if you prefer' },
   { icon: 'pillCheck', label: 'Delete everything any time' },
 ];

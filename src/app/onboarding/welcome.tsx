@@ -9,6 +9,7 @@ import { SkipButton } from '@/components/onboarding';
 import { privateStoryArt } from '@/components/onboarding/welcomeArt';
 import { Button, ProgressDots, Text } from '@/components/ui';
 import { useLayout } from '@/hooks/useLayout';
+import { storageClaims } from '@/features/onboarding/storageClaims';
 import { colors, scaleHeading, space, typeScale } from '@/theme';
 
 type Slide = { key: string; title: string; body: string } & (
@@ -47,7 +48,7 @@ const slides: Slide[] = [
     artWidth: 260,
     artHeight: 220,
     title: 'Your story stays yours',
-    body: 'Your journal and check-ins are encrypted on this phone. We never sell your data, and you can stay completely anonymous.',
+    body: `${storageClaims().welcome} We never sell your data, and you can stay completely anonymous.`,
   },
   {
     key: 'companion',
