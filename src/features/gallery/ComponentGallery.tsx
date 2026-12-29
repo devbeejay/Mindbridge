@@ -112,7 +112,6 @@ const VARIANTS: { v: ButtonVariant; label: string }[] = [
   { v: 'soft', label: 'Soft' },
   { v: 'neutral', label: 'Neutral outline' },
   { v: 'outlineStrong', label: 'Outline strong' },
-  { v: 'dark', label: 'Dark' },
   { v: 'dashed', label: 'Dashed' },
   { v: 'danger', label: 'Danger' },
   { v: 'dangerOutline', label: 'Danger outline' },

@@ -16,7 +16,11 @@ import { useTheme } from '@/theme';
 
 import { spaceActivates } from '../keyboard';
 
-export type TouchableState = PressableStateCallbackType & { focused: boolean };
+export type TouchableState = PressableStateCallbackType & {
+  focused: boolean;
+  /** Mouse pointer is over the control. Set by React Native Web only. */
+  hovered?: boolean;
+};
 
 /** Selection and busy state, written to both accessibilityState (native) and aria-* (web). */
 export type ControlState = {

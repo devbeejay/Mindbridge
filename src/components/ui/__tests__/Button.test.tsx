@@ -37,6 +37,15 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: "Change today's mood" })).toBeOnTheScreen();
   });
 
+  it('lightens the primary green on hover and never uses black', () => {
+    const c = themes.light.colors;
+    expect(buttonVariantStyle('primary', themes.light)).toMatchObject({
+      bg: c.green700,
+      hoverBg: c.green600,
+      pressedBg: c.pine800,
+    });
+  });
+
   it('has colours for every variant in both themes', () => {
     const variants: ButtonVariant[] = [
       'primary',
@@ -44,7 +53,6 @@ describe('Button', () => {
       'soft',
       'neutral',
       'outlineStrong',
-      'dark',
       'dashed',
       'danger',
       'dangerOutline',

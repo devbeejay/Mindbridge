@@ -25,7 +25,7 @@ const promises: { icon: FlowIconName; label: string }[] = [
  * Figma: Flow 1 / Sign up, "Create your safe space" (107:47360), redesigned
  * 7 Dec 2026 at Roseline's request:
  * - the three trust pills became one calm panel of plain promises (no wrapping pills);
- * - Google and Apple stay full width; email and phone share one row, same style;
+ * - Google and Apple stay full width, both in the primary green (29 Dec 2026); email and phone share one row, same style;
  * - "Stay anonymous" is a card that says what it means, not a fifth button;
  * - signing in is a quiet link pinned at the bottom, like Sign in's "Create account".
  */
@@ -101,7 +101,6 @@ export default function SignUpScreen() {
         />
         <Button
           label="Continue with Apple"
-          variant="dark"
           icon={<FlowIcon name="apple" />}
           loading={busy === 'apple'}
           disabled={!!busy}
