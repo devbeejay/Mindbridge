@@ -31,12 +31,15 @@ export function MoodFace({
   size = 52,
   selected = false,
   onDark = false,
+  featureScale = 0.58,
 }: {
   mood: MoodId;
   size?: number;
   selected?: boolean;
   /** On a dark card the selected ring is mint. */
   onDark?: boolean;
+  /** Eyes and mouth against the disc. Raise it where the face is read at a glance (Today card). */
+  featureScale?: number;
 }) {
   const t = useTheme();
   const ring = t.sizes.focusRing * 2; // ring + gap
@@ -58,7 +61,7 @@ export function MoodFace({
           alignItems: 'center',
           justifyContent: 'center',
         }}>
-        <FlowIcon name={faceIcon[mood]} size={Math.round(size * 0.58)} color={t.colors.ink} />
+        <FlowIcon name={faceIcon[mood]} size={Math.round(size * featureScale)} color={t.colors.ink} />
       </View>
     </View>
   );

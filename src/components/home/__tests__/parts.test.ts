@@ -1,4 +1,4 @@
-import { detailStats, detailTags, longDay, weekLine } from '../parts';
+import { detailStats, detailTags, longDay, weekLine, weekMoods } from '../parts';
 import type { CheckIn } from '@/services/checkins';
 
 describe('Today helpers', () => {
@@ -15,6 +15,17 @@ describe('Today helpers', () => {
     expect(weekLine(5, true)).toBe('5-day streak');
   });
 
+  it('puts the week of mood faces into words', () => {
+    expect(
+      weekMoods([
+        { day: '2026-12-06', status: 'none' },
+        { day: '2026-12-07', status: 'done', mood: 'good' },
+        { day: '2026-12-08', status: 'done', mood: 'great' },
+      ]),
+    ).toBe('Monday good, Tuesday great');
+    expect(weekMoods([{ day: '2026-12-08', status: 'today' }])).toBe('');
+  });
+
   it('turns check-in detail into tags', () => {
     const c: CheckIn = {
       id: 'x',
@@ -27,9 +38,9 @@ describe('Today helpers', () => {
     expect(detailTags(c)).toEqual(['Low energy', '5-6h sleep', 'Heavy workload']);
     expect(detailTags({ ...c, detail: undefined })).toEqual([]);
     expect(detailStats(c)).toEqual([
-      { label: 'Energy', value: 'Low' },
-      { label: 'Sleep', value: '5-6h' },
-      { label: 'Workload', value: 'Heavy' },
+      { label: 'Energy', icon: 'bolt', value: 'Low' },
+      { label: 'Sleep', icon: 'moon', value: '5-6h' },
+      { label: 'Workload', icon: 'briefcase', value: 'Heavy' },
     ]);
     expect(detailStats({ ...c, detail: undefined })).toEqual([]);
   });

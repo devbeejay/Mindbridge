@@ -55,9 +55,10 @@ export default function TodayScreen() {
 
   const showPicker = ready && (!today || changingMood);
   const todayKey = dayKey();
-  const days = new Set(checkIns.map((c) => c.day));
+  const moodByDay = new Map(checkIns.map((c) => [c.day, c.mood]));
+  const days = new Set(moodByDay.keys());
   const firstDay = checkIns.reduce<string | null>((m, c) => (!m || c.day < m ? c.day : m), null);
-  const week = lastSevenDays(todayKey).map((day) => ({ day, status: dayStatus(day, days, firstDay, todayKey) }));
+  const week = lastSevenDays(todayKey).map((day) => ({ day, status: dayStatus(day, days, firstDay, todayKey), mood: moodByDay.get(day) }));
   const wroteToday = entries.some((e) => dayKey(new Date(e.createdAt)) === todayKey);
   // Low and rough days lead with support; other days with the journal prompt.
   const hardDay = !!today && (today.mood === 'low' || today.mood === 'rough');
@@ -103,7 +104,7 @@ export default function TodayScreen() {
 
       {ready && checkIns.length > 0 && (
         <>
-          <View style={[styles.rule, { backgroundColor: t.colors.onDarkMuted }]} />
+          <View style={[styles.rule, { backgroundColor: t.colors.pineRaised }]} />
           <WeekStrip
             week={week}
             streak={streak}
@@ -212,7 +213,7 @@ const styles = StyleSheet.create({
   headerText: { flexShrink: 1 },
   greeting: { flexShrink: 1, fontFamily: fontFamily.bold, color: colors.text },
   section: { gap: space.sm },
-  rule: { height: 1, opacity: 0.35 },
+  rule: { height: 1 },
   split: { flexDirection: 'row', alignItems: 'flex-start' },
   main: { flex: 3, minWidth: 0 },
   aside: { flex: 2, minWidth: 0 },

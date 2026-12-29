@@ -19,6 +19,8 @@ export type ThemeColors = {
   // Brand
   pine: string;
   pine800: string;
+  /** Raised panel inside a pine-800 card (check-in detail, today in the week). */
+  pineRaised: string;
   green700: string;
   green600: string;
   green100: string;
@@ -63,6 +65,7 @@ export type ThemeColors = {
 export const lightColors: ThemeColors = {
   pine: '#022317',
   pine800: '#063E2C',
+  pineRaised: '#14513C',
   green700: '#0C5941',
   green600: '#127455',
   green100: '#D8F3E6',
@@ -105,6 +108,7 @@ export const lightColors: ThemeColors = {
 export const highContrastColors: ThemeColors = {
   ...lightColors,
   pine800: '#022317',
+  pineRaised: '#063E2C',
   green600: '#0C5941',
   inkMuted: '#3A464C',
   surfaceSunken: '#FFFFFF',
