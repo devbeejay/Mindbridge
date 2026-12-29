@@ -20,6 +20,8 @@ export type MoodPickerProps = {
   disabled?: boolean;
   /** Drop the card frame when the picker sits inside another card (Home). */
   bare?: boolean;
+  /** Light text for a dark (highlight) card. */
+  onDark?: boolean;
 };
 
 /**
@@ -36,12 +38,13 @@ export function MoodPicker({
   hint = 'Tap one to save. Takes 2 seconds.',
   disabled = false,
   bare = false,
+  onDark = false,
 }: MoodPickerProps) {
   const t = useTheme();
   const Frame = bare ? BareFrame : Card;
   return (
     <Frame padding={compact ? 3 : 4} gap={3}>
-      <Text variant="caption" color="inkMuted">
+      <Text variant="caption" color={onDark ? 'onDarkMuted' : 'inkMuted'}>
         {hint}
       </Text>
       <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel="How are you feeling right now?">
@@ -55,6 +58,7 @@ export function MoodPicker({
               state={{ checked: isSelected, selected: isSelected, disabled }}
               onPress={() => onSelect(m.id)}
               radius={t.radii.md}
+              onDark={onDark}
               style={[
                 styles.mood,
                 {
@@ -64,8 +68,12 @@ export function MoodPicker({
                   paddingVertical: t.spacing[1],
                 },
               ]}>
-              <MoodFace mood={m.id} size={faceSize ?? (compact ? 44 : 52)} selected={isSelected} />
-              <Text variant={isSelected ? 'labelStrong' : 'label'} numberOfLines={1} style={styles.label}>
+              <MoodFace mood={m.id} size={faceSize ?? (compact ? 44 : 52)} selected={isSelected} onDark={onDark} />
+              <Text
+                variant={isSelected ? 'labelStrong' : 'label'}
+                color={onDark ? 'onPrimary' : undefined}
+                numberOfLines={1}
+                style={styles.label}>
                 {m.label}
               </Text>
             </Touchable>

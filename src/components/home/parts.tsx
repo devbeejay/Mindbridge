@@ -47,34 +47,40 @@ export function WeekStrip({
   streak,
   checkedInToday,
   onPress,
+  onDark = false,
 }: {
   week: { day: string; status: DayStatus }[];
   streak: number;
   checkedInToday: boolean;
   onPress: () => void;
+  /** Inside the dark check-in card on Today. */
+  onDark?: boolean;
 }) {
   const t = useTheme();
   // Three-letter days need about 40dp each; under 360 wide use one letter.
   const narrow = useWindowDimensions().width < 360;
   const line = weekLine(streak, checkedInToday);
   const done = week.filter((w) => w.status === 'done').length;
+  const strong = onDark ? 'onPrimary' : 'ink';
+  const muted = onDark ? 'onDarkMuted' : 'inkMuted';
   return (
     <Touchable
+      onDark={onDark}
       accessibilityRole="button"
       accessibilityLabel={`This week. ${line}. Checked in on ${done} of the last 7 days. See your streak`}
       onPress={onPress}
       radius={t.radii.md}
       style={{ gap: t.spacing[3] }}>
       <View style={[styles.row, { gap: t.spacing[2] }]}>
-        <Text variant="labelStrong" style={styles.flex}>
+        <Text variant="labelStrong" color={strong} style={styles.flex}>
           This week
         </Text>
         <View style={[styles.row, { gap: t.spacing[1] }]}>
-          {streak >= 2 ? <FlowIcon name="flame" color={t.colors.green700} size={16} /> : null}
-          <Text variant="caption" color="inkMuted" numberOfLines={1}>
+          {streak >= 2 ? <FlowIcon name="flame" color={onDark ? t.colors.mint : t.colors.green700} size={16} /> : null}
+          <Text variant="caption" color={muted} numberOfLines={1}>
             {line}
           </Text>
-          <FlowIcon name="chevronRight" color={t.colors.inkMuted} size={16} />
+          <FlowIcon name="chevronRight" color={t.colors[muted]} size={16} />
         </View>
       </View>
       <View style={styles.week} aria-hidden importantForAccessibility="no-hide-descendants">
@@ -82,11 +88,11 @@ export function WeekStrip({
           <View key={w.day} style={[styles.weekDay, { gap: t.spacing[1] }]} accessibilityLabel={dayA11y(w.day, w.status)}>
             {w.status === 'none' || w.status === 'future' ? (
               // Before the first check-in: a quiet placeholder, never an empty "missed" ring.
-              <View style={[styles.placeholder, { backgroundColor: t.colors.surfaceSunken }]} />
+              <View style={[styles.placeholder, { backgroundColor: onDark ? t.colors.pine : t.colors.surfaceSunken }]} />
             ) : (
-              <DayCircle status={w.status} size={28} check />
+              <DayCircle status={w.status} size={28} check onDark={onDark} />
             )}
-            <Text variant="caption" color={w.status === 'today' || w.status === 'done' ? 'ink' : 'inkMuted'} numberOfLines={1}>
+            <Text variant="caption" color={w.status === 'today' || w.status === 'done' ? strong : muted} numberOfLines={1}>
               {weekdayShort[dateOf(w.day).getDay()].slice(0, narrow ? 1 : 3)}
             </Text>
           </View>
@@ -141,19 +147,24 @@ export function CheckedInSummary({
   checkIn,
   onChange,
   onDetail,
+  onDark = false,
 }: {
   checkIn: CheckIn;
   onChange: () => void;
   onDetail: () => void;
+  /** Inside the dark check-in card on Today. */
+  onDark?: boolean;
 }) {
   const t = useTheme();
+  const strong = onDark ? 'onPrimary' : 'ink';
+  const muted = onDark ? 'onDarkMuted' : 'inkMuted';
   const stats = detailStats(checkIn);
   // Under 360 wide the three columns and "Change" beside the title don't fit:
   // stack the detail as rows and put "Change" under the time.
   const narrow = useWindowDimensions().width < 360;
   const change = (
     <Button
-      variant="text"
+      variant={onDark ? 'textOnDark' : 'text'}
       label="Change"
       accessibilityLabel={`Change today's mood. Now ${moodById[checkIn.mood].label}`}
       onPress={onChange}
@@ -166,10 +177,10 @@ export function CheckedInSummary({
       <View style={[styles.row, narrow && styles.top, { gap: t.spacing[3] }]}>
         <MoodFace mood={checkIn.mood} size={narrow ? 40 : 48} />
         <View style={[styles.flex, { gap: t.spacing[0.5] }]}>
-          <Text variant="title3" accessibilityRole="header">
+          <Text variant="title3" color={strong} accessibilityRole="header">
             {feeling[checkIn.mood]}
           </Text>
-          <Text variant="caption" color="inkMuted">
+          <Text variant="caption" color={muted}>
             {/* Short so it stays on one line beside "Change"; the time never breaks. */}
             {`Today at ${formatTime(checkIn.updatedAt).replace(' ', '\u00a0')}`}
           </Text>
@@ -184,10 +195,11 @@ export function CheckedInSummary({
           accessibilityLabel={`Today's detail: ${detailTags(checkIn).join(', ')}. Edit detail`}
           onPress={onDetail}
           radius={t.radii.md}
+          onDark={onDark}
           style={[
             styles.row,
             {
-              backgroundColor: t.colors.surfaceSunken,
+              backgroundColor: onDark ? t.colors.pine : t.colors.surfaceSunken,
               borderRadius: t.radii.md,
               paddingVertical: t.spacing[3],
               paddingLeft: t.spacing[4],
@@ -200,20 +212,20 @@ export function CheckedInSummary({
               <View
                 key={s.label}
                 style={narrow ? [styles.row, styles.between, { gap: t.spacing[2] }] : [styles.flex, { gap: t.spacing[1] }]}>
-                <Text variant="caption" color="inkMuted" numberOfLines={1}>
+                <Text variant="caption" color={muted} numberOfLines={1}>
                   {s.label}
                 </Text>
-                <Text variant="labelStrong" numberOfLines={1}>
+                <Text variant="labelStrong" color={strong} numberOfLines={1}>
                   {s.value}
                 </Text>
               </View>
             ))}
           </View>
-          <FlowIcon name="chevronRight" color={t.colors.inkMuted} size={20} />
+          <FlowIcon name="chevronRight" color={t.colors[muted]} size={20} />
         </Touchable>
       ) : (
         <Button
-          variant="secondary"
+          variant={onDark ? 'onDark' : 'secondary'}
           label="Add detail"
           accessibilityHint="Energy, sleep and workload. About 20 seconds"
           onPress={onDetail}
@@ -231,9 +243,9 @@ export function CheckedInSummary({
 export function PromptCard({ prompt, onWrite }: { prompt: string; onWrite: () => void }) {
   const t = useTheme();
   return (
-    <Card gap={3}>
+    <Card variant="fresh" gap={3}>
       <View style={[styles.row, { gap: t.spacing[2] }]}>
-        <View style={[styles.disc, { backgroundColor: t.colors.greenSoft }]}>
+        <View style={[styles.disc, { backgroundColor: t.colors.surface }]}>
           <FlowIcon name="book" color={t.colors.green700} size={20} />
         </View>
         <Text variant="labelStrong" color="green700" accessibilityRole="header">
@@ -241,7 +253,7 @@ export function PromptCard({ prompt, onWrite }: { prompt: string; onWrite: () =>
         </Text>
       </View>
       <Text variant="bodyLg">{prompt}</Text>
-      <Button variant="secondary" label="Write about it" onPress={onWrite} />
+      <Button label="Write about it" onPress={onWrite} />
       <Text variant="caption" color="inkMuted">
         Private to you. Works offline.
       </Text>

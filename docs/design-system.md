@@ -58,6 +58,7 @@ Light is the default theme. High contrast is an added theme for the PRD's high c
 | `green-soft` | #EDF6F1 | same | Soft buttons, selected rows, success notes |
 | `mint` | #BFFEE2 | same | Active tab pill, Great mood, selected chip and focus ring on dark |
 | `cream` | #F1EFE8 | same | Brand paper: splash, welcome, completion, store art |
+| `calm` | #E3EEF6 | same (cards get a `border` edge) | Soft blue tint for calming suggestions on Today (breathing). `ink-muted` on it 4.65:1 |
 
 #### Neutrals
 

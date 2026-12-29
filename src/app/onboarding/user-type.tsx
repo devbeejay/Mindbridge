@@ -6,7 +6,7 @@ import type { FlowIconName } from '@/components/icons/FlowIcon';
 import { OnboardingLayout, ScreenTitle, SkipButton } from '@/components/onboarding';
 import { Button, ChoiceCard } from '@/components/ui';
 import { useOnboarding, type UserType } from '@/features/onboarding/OnboardingContext';
-import { colors, radius, space } from '@/theme';
+import { space } from '@/theme';
 
 const types: { value: UserType; title: string; detail: string; icon: FlowIconName }[] = [
   { value: 'student', title: 'Student', detail: 'Coursework, exams, late nights', icon: 'student' },
@@ -15,8 +15,8 @@ const types: { value: UserType; title: string; detail: string; icon: FlowIconNam
 ];
 
 /**
- * Figma: Flow 1 / User type (160:8822). First of the set-up questions (the
- * dots show 1 of 3). Goals and the rest come in the next slice.
+ * Figma: Flow 1 / User type (160:8822). Figma shows "1 of 3" step dots, but
+ * this is the only set-up question in Phase 1, so the dots are left out.
  */
 export default function UserTypeScreen() {
   const { userType, setUserType, complete } = useOnboarding();
@@ -31,13 +31,6 @@ export default function UserTypeScreen() {
   return (
     <OnboardingLayout
       gap={space.xl2}
-      headerCenter={
-        <View style={styles.dots} accessible accessibilityLabel="Step 1 of 3">
-          <View style={[styles.dot, styles.dotActive]} />
-          <View style={styles.dot} />
-          <View style={styles.dot} />
-        </View>
-      }
       headerRight={<SkipButton onPress={() => finish(null)} />}
       footer={<Button label="Continue" disabled={!selected} onPress={() => finish(selected)} />}>
       <ScreenTitle title="What best describes you?" subtitle="Pick the one that fits you best." />
@@ -58,8 +51,5 @@ export default function UserTypeScreen() {
 }
 
 const styles = StyleSheet.create({
-  dots: { flexDirection: 'row', gap: 6, alignItems: 'center' },
-  dot: { width: 6, height: 6, borderRadius: radius.full, backgroundColor: colors.border },
-  dotActive: { width: 22, backgroundColor: colors.primary },
   options: { gap: space.base },
 });

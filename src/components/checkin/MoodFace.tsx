@@ -26,7 +26,18 @@ const moodColor: Record<MoodId, ColorName> = {
  * Selected (design system "Mood picker"): a 2dp green-700 ring with a 2dp gap.
  * The ring space is always reserved, so selecting never shifts the row.
  */
-export function MoodFace({ mood, size = 52, selected = false }: { mood: MoodId; size?: number; selected?: boolean }) {
+export function MoodFace({
+  mood,
+  size = 52,
+  selected = false,
+  onDark = false,
+}: {
+  mood: MoodId;
+  size?: number;
+  selected?: boolean;
+  /** On a dark card the selected ring is mint. */
+  onDark?: boolean;
+}) {
   const t = useTheme();
   const ring = t.sizes.focusRing * 2; // ring + gap
   return (
@@ -36,7 +47,7 @@ export function MoodFace({ mood, size = 52, selected = false }: { mood: MoodId; 
         padding: selected ? t.sizes.focusRing : ring,
         borderRadius: size,
         borderWidth: selected ? t.sizes.focusRing : 0,
-        borderColor: t.colors.green700,
+        borderColor: onDark ? t.colors.mint : t.colors.green700,
       }}>
       <View
         style={{

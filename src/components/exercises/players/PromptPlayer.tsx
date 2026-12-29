@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ContentColumn } from '@/components/layout';
-import { Button, GetHelpButton, Text } from '@/components/ui';
+import { Button, GetHelpButton, Text, webFocusRing } from '@/components/ui';
 import type { Exercise } from '@/features/exercises/types';
 import { usePlayerSession } from '@/features/exercises/usePlayerSession';
 import { useTheme } from '@/theme';
@@ -141,6 +141,7 @@ function AnswerRow({
         onBlur={() => setFocused(false)}
         returnKeyType="next"
         style={[t.text.body, styles.input, { color: c.ink }]}
+        {...webFocusRing}
       />
     </View>
   );
