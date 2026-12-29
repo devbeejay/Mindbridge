@@ -9,6 +9,8 @@ import { dateOf, moodWord, weekdayLong, weekdayShort, type DayStatus } from '@/f
 import type { CheckIn, MoodId } from '@/services/checkins';
 import { useTheme } from '@/theme';
 
+import { useTight } from './useTight';
+
 /* -------------------------------------------------------------------------- */
 /* Header                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -24,12 +26,6 @@ export function longDay(date = new Date(), short = false) {
   const day = WEEKDAYS[date.getDay()];
   const month = MONTHS[date.getMonth()];
   return short ? `${day.slice(0, 3)}, ${date.getDate()} ${month.slice(0, 3)}` : `${day}, ${date.getDate()} ${month}`;
-}
-
-/** Small phones (under 360) and large text: stack instead of squeezing columns. */
-function useTight() {
-  const { width, fontScale } = useWindowDimensions();
-  return width < 360 || fontScale >= 1.3;
 }
 
 const WEEK_FACE = 32;
@@ -218,7 +214,7 @@ export function CheckedInSummary({
           <MoodFace mood={checkIn.mood} size={snug ? 48 : 56} featureScale={0.9} />
         </View>
         <View style={[styles.flex, { gap: t.spacing[0.5] }]}>
-          <Text variant={snug ? 'title3' : 'title2'} color={strong} accessibilityRole="header">
+          <Text variant={snug ? 'title3' : 'title2'} color={strong} accessibilityRole="header" accessibilityLiveRegion="polite">
             {feeling[checkIn.mood]}
           </Text>
           <Text variant="caption" color={muted}>
@@ -307,11 +303,15 @@ export function PromptCard({ prompt, onWrite }: { prompt: string; onWrite: () =>
           Today&apos;s prompt
         </Text>
       </View>
-      <Text variant="bodyLg">{prompt}</Text>
-      <Button label="Write about it" onPress={onWrite} />
-      <Text variant="caption" color="inkMuted">
-        Private to you. Works offline.
+      <Text variant="title2" style={styles.prompt}>
+        {prompt}
       </Text>
+      <View style={[styles.row, styles.wrap, { gap: t.spacing[3] }]}>
+        <Button label="Write about it" onPress={onWrite} fullWidth={false} />
+        <Text variant="caption" color="inkMuted">
+          Private to you
+        </Text>
+      </View>
     </Card>
   );
 }
@@ -334,6 +334,9 @@ export function SectionTitle({ children, sub }: { children: string; sub?: string
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
+  wrap: { flexWrap: 'wrap' },
+  // Long prompts stay easy to read on wide cards.
+  prompt: { maxWidth: 560 },
   middle: { alignSelf: 'center' },
   shrink: { flexShrink: 1 },
   top: { alignItems: 'flex-start' },
