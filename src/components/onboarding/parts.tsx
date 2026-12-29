@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { FlowIcon } from '@/components/icons/FlowIcon';
+import { BrandMark } from '@/components/brand/BrandMark';
 import { Text } from '@/components/ui';
 import { fonts, lightColors } from '@/theme';
 
@@ -13,7 +13,7 @@ import { fonts, lightColors } from '@/theme';
 export function Wordmark() {
   return (
     <View style={styles.wordmark} accessible accessibilityRole="header" accessibilityLabel="MindBridge">
-      <FlowIcon name="logo" />
+      <BrandMark size={28} />
       <Text style={styles.wordmarkText}>MindBridge</Text>
     </View>
   );
