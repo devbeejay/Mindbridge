@@ -13,6 +13,7 @@ const shapes = {
   ),
   download: <Path d="M20 15v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3M8 10l4 4 4-4M12 14V4" />,
   signOut: <Path d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3M15 16l4-4-4-4M19 12H9" />,
+  pencil: <Path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1zM14.5 6.5l3 3" />,
   trash: <Path d="M4 7h16M18 7v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M10 11v5M14 11v5" />,
   contact: (
     <>

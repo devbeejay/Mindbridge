@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react-native';
 import { useEffect } from 'react';
 import { Text } from 'react-native';
 
+import { authService } from '@/services/auth';
 import { createMemoryStore } from '@/services/storage/keyValueStore';
 import { clearPersonalData } from '@/services/storage/localData';
 
@@ -58,5 +59,30 @@ describe('onboarding persistence', () => {
     await flush();
     expect(screen.getByText('setup')).toBeTruthy();
     expect(ref.current!.consent).toBeNull();
+  });
+
+  it('keeps the chosen name for its owner only', async () => {
+    const store = createMemoryStore();
+    const first = await render(<OnboardingProvider store={store}><Probe /></OnboardingProvider>);
+    await flush();
+    await act(async () => void (await authService.signInWithEmail('ada@example.com', 'password1')));
+    await act(async () => ref.current!.setDisplayName('  Ada   Obi '));
+    await flush();
+    expect(ref.current!.displayName).toBe('Ada Obi');
+    await first.unmount();
+
+    await render(<OnboardingProvider store={store}><Probe /></OnboardingProvider>);
+    await flush();
+    expect(ref.current!.displayName).toBe('Ada Obi');
+
+    // Someone else signs in on the same phone.
+    await act(async () => void (await authService.signInWithEmail('bola@example.com', 'password1')));
+    expect(ref.current!.displayName).toBeNull();
+    await act(async () => void (await authService.signInWithEmail('ada@example.com', 'password1')));
+    expect(ref.current!.displayName).toBe('Ada Obi');
+
+    await act(async () => ref.current!.setDisplayName(' '));
+    expect(ref.current!.displayName).toBeNull();
+    await act(() => authService.signOut());
   });
 });

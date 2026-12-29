@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import { accountKey } from '@/services/account/types';
 import { authService, type AuthUser } from '@/services/auth';
 import type { GuardianRequest } from '@/services/consent/guardianConsent';
 import { deviceStore, type KeyValueStore } from '@/services/storage/keyValueStore';
@@ -39,7 +40,15 @@ type OnboardingState = {
   /** Earlier consent records, newest first, so changes can be shown (NDPA). */
   consentHistory: ConsentRecord[];
   language: AppLanguage;
+  /**
+   * What the person asked to be called, and whose name it is. On a shared
+   * phone the next person to sign in must not see it.
+   */
+  profileName: { owner: string; name: string } | null;
 };
+
+/** Longest name kept, in characters. */
+export const MAX_NAME_LENGTH = 40;
 
 /** Saved on the device so set-up runs once, not on every launch. */
 export const ONBOARDING_STORAGE_KEY = 'mindbridge.onboarding.v1';
@@ -57,6 +66,10 @@ type OnboardingContextValue = OnboardingState & {
   setAgeBand(band: AgeBand): void;
   setGuardianRequest(request: GuardianRequest | null): void;
   setUserType(type: UserType | null): void;
+  /** The signed-in person's chosen name, or null. */
+  displayName: string | null;
+  /** Blank removes the name. */
+  setDisplayName(name: string): void;
   complete(): void;
   /** Back to the start of set-up. `keepAnswers` keeps consent and set-up answers (sign-out that keeps data on the phone). */
   reset(options?: { keepAnswers?: boolean }): void;
@@ -77,6 +90,7 @@ const initial: OnboardingState = {
   completed: previewSkip,
   consentHistory: [],
   language: 'en',
+  profileName: null,
 };
 
 type Saved = Omit<OnboardingState, 'user'> & {
@@ -153,6 +167,10 @@ export function OnboardingProvider({ children, store = deviceStore }: { children
     [],
   );
   const setUserType = useCallback((userType: UserType | null) => setState((s) => ({ ...s, userType })), []);
+  const setDisplayName = useCallback((name: string) => {
+    const clean = name.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME_LENGTH);
+    setState((s) => (s.user ? { ...s, profileName: clean ? { owner: accountKey(s.user), name: clean } : null } : s));
+  }, []);
   const complete = useCallback(() => setState((s) => ({ ...s, completed: true })), []);
   const reset = useCallback(
     (options?: { keepAnswers?: boolean }) =>
@@ -176,10 +194,12 @@ export function OnboardingProvider({ children, store = deviceStore }: { children
       setAgeBand,
       setGuardianRequest,
       setUserType,
+      displayName: state.user && state.profileName?.owner === accountKey(state.user) ? state.profileName.name : null,
+      setDisplayName,
       complete,
       reset,
     }),
-    [state, hydrated, recordConsent, setLanguage, setAgeBand, setGuardianRequest, setUserType, complete, reset],
+    [state, hydrated, recordConsent, setLanguage, setAgeBand, setGuardianRequest, setUserType, setDisplayName, complete, reset],
   );
 
   return <OnboardingContext.Provider value={value}>{children}</OnboardingContext.Provider>;
