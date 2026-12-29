@@ -1,9 +1,9 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { BrandMark } from '@/components/brand/BrandMark';
 import { Text } from '@/components/ui';
 import { colors, space } from '@/theme';
 
@@ -24,11 +24,8 @@ export default function SplashScreen() {
       accessibilityLabel="MindBridge. A calmer mind, always within reach. Tap to continue.">
       <StatusBar style="light" />
       <View style={styles.center}>
-        <Image
-          source={require('../../../assets/images/onboarding/splash-mark.png')}
-          style={styles.mark}
-          contentFit="contain"
-        />
+        {/* Same mark and width as the native splash in app.json, so the hand-over does not jump. */}
+        <BrandMark size={96} variant="bare" />
         <View style={styles.copy}>
           <Text style={styles.wordmark}>MindBridge</Text>
           {/* Figma: label-2 (14px); raised to the 16sp floor. */}
@@ -44,8 +41,6 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   center: { alignItems: 'center', gap: space.base, paddingHorizontal: space.lg },
-  // The 3x export includes the hand-drawn edge, so it is a touch larger than the 88px frame.
-  mark: { width: 90, height: 90 },
   copy: { alignItems: 'center' },
   wordmark: {
     fontFamily: 'Fraunces_700Bold',

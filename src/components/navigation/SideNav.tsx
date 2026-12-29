@@ -1,8 +1,8 @@
-import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BrandMark } from '@/components/brand/BrandMark';
 import { Icon } from '@/components/icons/Icon';
 import { spaceActivates } from '@/components/ui/keyboard';
 import { Text } from '@/components/ui/Text';
@@ -46,9 +46,7 @@ export function SideNav({ variant, items = bottomNavItems, activeKey, onSelect }
       ]}>
       <ScrollView contentContainerStyle={[styles.scroll, rail ? styles.scrollRail : styles.scrollSidebar]}>
         <View style={[styles.brand, rail && styles.brandRail]} accessible accessibilityLabel="MindBridge">
-          <View style={styles.markWrap}>
-            <Image source={require('../../../assets/images/onboarding/splash-mark.png')} style={styles.mark} contentFit="contain" />
-          </View>
+          <BrandMark size={40} />
           {!rail && <Text style={styles.wordmark}>MindBridge</Text>}
         </View>
 
@@ -121,15 +119,6 @@ const styles = StyleSheet.create({
   scrollSidebar: { paddingHorizontal: space.base },
   brand: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs, minHeight: minTapTarget },
   brandRail: { justifyContent: 'center', paddingHorizontal: 0 },
-  markWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.xl,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  mark: { width: 28, height: 28 },
   wordmark: { fontFamily: 'Fraunces_700Bold', fontSize: 22, lineHeight: 28, color: colors.heading },
   list: { gap: space.xs },
   railItem: {
